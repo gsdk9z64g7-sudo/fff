@@ -1,0 +1,1700 @@
+cat > /mnt/user-data/outputs/mwit-prep-v2.html << 'ENDOFFILE'
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MWIT Prep v2</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#060810;--surface:#0d1020;--card:#12162a;--card2:#181e35;
+  --border:#1c2340;--border2:#232b4a;
+  --sky:#38bdf8;--orange:#fb923c;--green:#4ade80;--pink:#f472b6;--violet:#a78bfa;--gold:#fbbf24;
+  --text:#dde4ff;--muted:#5a6490;--muted2:#7b87b8;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;font-size:15px}
+body{font-family:'Noto Sans Thai',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;z-index:0;
+  background:radial-gradient(ellipse 70% 50% at 15% 0%,rgba(56,189,248,.05) 0%,transparent 55%),
+  radial-gradient(ellipse 50% 40% at 85% 90%,rgba(167,139,250,.04) 0%,transparent 55%),
+  linear-gradient(rgba(28,35,64,.25) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(28,35,64,.25) 1px,transparent 1px);
+  background-size:100% 100%,100% 100%,44px 44px,44px 44px;pointer-events:none}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+
+/* ── HEADER ── */
+header{position:sticky;top:0;z-index:300;height:54px;display:flex;align-items:center;gap:12px;padding:0 18px;
+  background:rgba(6,8,16,.93);backdrop-filter:blur(20px);border-bottom:1px solid var(--border)}
+.logo{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:16px;color:#fff;display:flex;align-items:center;gap:7px;white-space:nowrap}
+.logo-pulse{width:7px;height:7px;border-radius:50%;background:var(--sky);box-shadow:0 0 10px var(--sky);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.6;transform:scale(.8)}}
+.header-tabs{display:flex;gap:2px;margin:0 8px}
+.htab{background:none;border:none;color:var(--muted2);font-size:12px;font-family:'Noto Sans Thai',sans-serif;font-weight:600;
+  padding:5px 14px;border-radius:8px;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:5px}
+.htab:hover{background:var(--card2);color:var(--text)}
+.htab.on{background:var(--card2);color:var(--sky)}
+.header-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.progress-ring-wrap{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted2)}
+.progress-ring-wrap strong{color:var(--green);font-family:'JetBrains Mono',monospace}
+
+/* ── LAYOUT ── */
+.app{position:relative;z-index:1;display:flex;min-height:calc(100vh - 54px)}
+
+/* ── SIDEBAR ── */
+.sidebar{width:220px;min-width:220px;border-right:1px solid var(--border);padding:12px 8px;
+  position:sticky;top:54px;height:calc(100vh - 54px);overflow-y:auto;flex-shrink:0}
+.sb-label{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:2.5px;text-transform:uppercase;padding:0 10px;margin:14px 0 6px}
+.sb-item{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:9px;cursor:pointer;
+  transition:all .18s;font-size:12.5px;font-weight:600;color:var(--muted2);margin-bottom:1px;position:relative}
+.sb-item:hover{background:var(--card);color:var(--text)}
+.sb-item.on{background:var(--card2);color:#fff}
+.sb-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.sb-arrow{margin-left:auto;font-size:10px;transition:transform .2s}
+.sb-arrow.open{transform:rotate(90deg)}
+.sb-chapters{overflow:hidden;max-height:0;transition:max-height .3s ease}
+.sb-chapters.open{max-height:500px}
+.sb-ch{font-size:11.5px;color:var(--muted);padding:5px 10px 5px 28px;border-radius:7px;cursor:pointer;
+  transition:all .15s;margin-bottom:1px;border-left:2px solid transparent;line-height:1.4}
+.sb-ch:hover{color:var(--text);background:var(--card)}
+.sb-ch.on{color:var(--sky);border-left-color:var(--sky);background:rgba(56,189,248,.06)}
+.sb-progress{height:2px;background:var(--border);border-radius:1px;margin:3px 10px 12px;overflow:hidden}
+.sb-progress-fill{height:100%;border-radius:1px;transition:width .4s}
+
+/* ── MAIN ── */
+.main{flex:1;min-width:0;padding:24px 28px 60px}
+@media(max-width:860px){
+  .sidebar{display:none}
+  .main{padding:16px 14px 60px}
+}
+
+/* ── PAGE ── */
+.page{display:none;animation:fadeUp .3s ease}
+.page.on{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── DASHBOARD ── */
+.dash-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:28px}
+.dash-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;cursor:pointer;
+  transition:all .22s;position:relative;overflow:hidden}
+.dash-card:hover{transform:translateY(-2px);border-color:var(--border2)}
+.dash-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px}
+.dash-card[data-s=math]::after{background:var(--sky)}
+.dash-card[data-s=phys]::after{background:var(--orange)}
+.dash-card[data-s=chem]::after{background:var(--green)}
+.dash-card[data-s=bio]::after{background:var(--pink)}
+.dash-card[data-s=eng]::after{background:var(--violet)}
+.dc-icon{font-size:26px;margin-bottom:8px}
+.dc-name{font-size:13px;font-weight:700;margin-bottom:4px}
+.dc-sub{font-size:11px;color:var(--muted2)}
+.dc-prog{height:3px;background:var(--border);border-radius:2px;margin-top:12px;overflow:hidden}
+.dc-prog-fill{height:100%;border-radius:2px;transition:width .5s}
+.dc-count{font-size:10px;color:var(--muted);margin-top:5px;font-family:'JetBrains Mono',monospace}
+
+.recent-section{margin-bottom:28px}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.section-head h2{font-size:14px;font-weight:700}
+.section-head .see-all{font-size:11px;color:var(--sky);cursor:pointer;background:none;border:none;font-family:'Noto Sans Thai',sans-serif}
+
+.tip-banner{background:linear-gradient(135deg,rgba(56,189,248,.08),rgba(167,139,250,.06));
+  border:1px solid rgba(56,189,248,.15);border-radius:14px;padding:16px 18px;
+  display:flex;gap:12px;align-items:flex-start;margin-bottom:24px}
+.tip-banner-icon{font-size:22px;flex-shrink:0;margin-top:1px}
+.tip-banner-text{font-size:13px;line-height:1.7;color:var(--muted2)}
+.tip-banner-text strong{color:var(--text)}
+
+/* ── SUBJECT VIEW ── */
+.sv-header{display:flex;align-items:center;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+.sv-icon{font-size:32px}
+.sv-title{font-size:20px;font-weight:800}
+.sv-badge{font-size:10px;font-weight:700;padding:3px 10px;border-radius:20px;
+  font-family:'JetBrains Mono',monospace;letter-spacing:1px;text-transform:uppercase}
+.sv-stats{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap}
+.sv-stat{background:var(--card);border:1px solid var(--border);border-radius:8px;
+  padding:5px 12px;font-size:11px;color:var(--muted2);font-family:'JetBrains Mono',monospace}
+.sv-stat strong{color:var(--text)}
+
+.ch-grid{display:flex;flex-direction:column;gap:8px}
+.ch-card{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:15px 17px;
+  cursor:pointer;transition:all .2s;display:flex;align-items:flex-start;gap:13px}
+.ch-card:hover{border-color:var(--border2);background:var(--card2);transform:translateX(3px)}
+.ch-num{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;min-width:34px;padding-top:2px}
+.ch-body{flex:1;min-width:0}
+.ch-title{font-size:14px;font-weight:700;margin-bottom:3px}
+.ch-desc{font-size:11.5px;color:var(--muted2);line-height:1.5}
+.ch-tags{display:flex;gap:5px;margin-top:7px;flex-wrap:wrap}
+.ch-tag{font-size:9.5px;padding:2px 7px;border-radius:4px;background:var(--border);color:var(--muted2);font-family:'JetBrains Mono',monospace}
+.ch-arrow{color:var(--muted);font-size:14px;margin-top:3px;flex-shrink:0}
+.ch-done{width:18px;height:18px;border-radius:50%;background:rgba(74,222,128,.15);
+  border:1.5px solid var(--green);display:flex;align-items:center;justify-content:center;
+  font-size:9px;color:var(--green);flex-shrink:0;margin-top:2px}
+
+/* ── LESSON ── */
+.lesson-nav{display:flex;align-items:center;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+.lnav-btn{background:none;border:1px solid var(--border);color:var(--muted2);font-size:12px;
+  font-family:'Noto Sans Thai',sans-serif;padding:6px 13px;border-radius:8px;cursor:pointer;transition:all .18s;display:flex;align-items:center;gap:5px}
+.lnav-btn:hover{border-color:var(--sky);color:var(--sky)}
+.lnav-btn.pri{background:var(--sky);border-color:var(--sky);color:#060810;font-weight:700}
+.lnav-btn.pri:hover{opacity:.85}
+.lnav-spacer{flex:1}
+.lesson-title{font-size:21px;font-weight:800;margin-bottom:4px;line-height:1.3}
+.lesson-meta{font-size:12px;color:var(--muted2);margin-bottom:24px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+
+/* content blocks */
+.l-sec{margin-bottom:30px}
+.l-sec-title{font-size:14px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:7px;
+  padding-bottom:9px;border-bottom:1px solid var(--border);color:var(--sky)}
+.l-body{font-size:13.5px;line-height:1.95;margin-bottom:12px}
+.l-body strong{color:#f7c76a}
+.l-body em{color:var(--green);font-style:normal;font-weight:600}
+.l-body .hl{background:rgba(56,189,248,.1);color:var(--sky);padding:1px 5px;border-radius:4px;font-weight:600}
+
+.formula-box{background:rgba(56,189,248,.055);border:1px solid rgba(56,189,248,.18);border-left:3px solid var(--sky);
+  border-radius:11px;padding:15px 17px;margin:10px 0;font-family:'JetBrains Mono',monospace;
+  font-size:12.5px;color:#9bd4f5;line-height:2.1}
+.formula-box .fl{font-size:9px;color:rgba(56,189,248,.6);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;display:block}
+
+.concept-card{background:var(--card2);border:1px solid var(--border2);border-radius:11px;padding:15px 17px;margin:10px 0}
+.concept-card .cc-title{font-size:9.5px;font-weight:700;color:var(--violet);letter-spacing:1.5px;text-transform:uppercase;
+  margin-bottom:9px;font-family:'JetBrains Mono',monospace}
+.concept-card .cc-body{font-size:13px;color:var(--muted2);line-height:1.85}
+.concept-card .cc-body strong{color:var(--text)}
+
+.example-card{background:rgba(74,222,128,.04);border:1px solid rgba(74,222,128,.14);border-radius:11px;padding:16px 18px;margin:10px 0}
+.ex-top{font-size:9px;font-weight:700;color:var(--green);letter-spacing:2px;text-transform:uppercase;
+  margin-bottom:9px;font-family:'JetBrains Mono',monospace}
+.ex-q{font-size:13.5px;line-height:1.7;margin-bottom:10px}
+.ex-sep{height:1px;background:rgba(74,222,128,.1);margin:10px 0}
+.ex-sol{font-size:12.5px;color:var(--muted2);line-height:1.9}
+.ex-sol strong{color:var(--green)}
+.ex-toggle{background:none;border:1px solid rgba(74,222,128,.2);color:var(--green);
+  font-size:11px;font-family:'Noto Sans Thai',sans-serif;padding:4px 12px;border-radius:7px;
+  cursor:pointer;margin-bottom:10px;transition:all .18s}
+.ex-toggle:hover{background:rgba(74,222,128,.08)}
+.ex-answer{display:none}
+.ex-answer.show{display:block}
+
+.tip-card{background:rgba(251,191,36,.06);border:1px solid rgba(251,191,36,.15);border-radius:9px;
+  padding:11px 14px;font-size:12.5px;color:#fcd34d;margin:8px 0;line-height:1.7;display:flex;gap:7px}
+.tip-card .ti{flex-shrink:0;font-size:14px}
+.warn-card{background:rgba(251,146,60,.06);border:1px solid rgba(251,146,60,.14);border-radius:9px;
+  padding:11px 14px;font-size:12.5px;color:#fdba74;margin:8px 0;line-height:1.7;display:flex;gap:7px}
+
+.table-wrap{overflow-x:auto;margin:10px 0}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{background:var(--card2);padding:9px 12px;text-align:left;font-weight:700;color:var(--muted2);
+  border:1px solid var(--border);font-family:'JetBrains Mono',monospace;font-size:11px}
+td{padding:8px 12px;border:1px solid var(--border);color:var(--muted2);line-height:1.6}
+tr:hover td{background:rgba(255,255,255,.015)}
+td strong{color:var(--text)}
+
+/* ── QUIZ ── */
+.qz-filter{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
+.qzf{background:var(--card);border:1.5px solid var(--border);color:var(--muted2);
+  font-size:11.5px;font-weight:600;font-family:'Noto Sans Thai',sans-serif;
+  padding:5px 13px;border-radius:9px;cursor:pointer;transition:all .18s;display:flex;align-items:center;gap:5px}
+.qzf:hover{border-color:var(--border2);color:var(--text)}
+.qzf.on{color:#fff}
+.qzf[data-s=all].on{background:rgba(56,189,248,.15);border-color:var(--sky);color:var(--sky)}
+.qzf[data-s=math].on{background:rgba(56,189,248,.12);border-color:var(--sky)}
+.qzf[data-s=phys].on{background:rgba(251,146,60,.1);border-color:var(--orange)}
+.qzf[data-s=chem].on{background:rgba(74,222,128,.08);border-color:var(--green)}
+.qzf[data-s=bio].on{background:rgba(244,114,182,.08);border-color:var(--pink)}
+.qzf[data-s=eng].on{background:rgba(167,139,250,.1);border-color:var(--violet)}
+
+.qz-prog-bar{height:3px;background:var(--border);border-radius:2px;overflow:hidden;margin-bottom:6px}
+.qz-prog-fill{height:100%;border-radius:2px;transition:width .4s ease}
+.qz-meta{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:var(--muted);margin-bottom:16px}
+.score-tag{background:rgba(74,222,128,.1);border:1px solid rgba(74,222,128,.2);color:var(--green);
+  padding:2px 10px;border-radius:6px;font-family:'JetBrains Mono',monospace;font-size:11px}
+
+.q-card{background:var(--card);border:1px solid var(--border);border-radius:15px;padding:20px 22px;margin-bottom:12px}
+.q-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.q-num{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted)}
+.q-subj-tag{font-size:9.5px;font-weight:700;padding:2px 8px;border-radius:5px;
+  font-family:'JetBrains Mono',monospace;text-transform:uppercase}
+.q-diff{font-size:9px;font-weight:700;padding:2px 7px;border-radius:4px}
+.de{background:rgba(74,222,128,.1);color:var(--green)}
+.dm{background:rgba(251,191,36,.1);color:#fcd34d}
+.dh{background:rgba(244,114,182,.1);color:var(--pink)}
+.q-text{font-size:14px;line-height:1.75;margin-bottom:16px}
+.opts{display:flex;flex-direction:column;gap:6px}
+.opt{background:var(--surface);border:1.5px solid var(--border);color:var(--text);text-align:left;
+  padding:10px 14px;border-radius:10px;font-size:13px;font-family:'Noto Sans Thai',sans-serif;
+  cursor:pointer;transition:all .16s;display:flex;align-items:flex-start;gap:9px;line-height:1.5}
+.opt-l{min-width:22px;height:22px;border-radius:5px;background:var(--border);color:var(--muted);
+  display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;
+  flex-shrink:0;margin-top:1px;font-family:'JetBrains Mono',monospace;transition:all .16s}
+.opt:hover:not(:disabled){border-color:var(--sky)}
+.opt.c{border-color:var(--green);background:rgba(74,222,128,.07)}
+.opt.c .opt-l{background:var(--green);color:#060810}
+.opt.w{border-color:var(--pink);background:rgba(244,114,182,.07)}
+.opt.w .opt-l{background:var(--pink);color:#fff}
+.opt:disabled{cursor:default}
+
+.expl{background:rgba(56,189,248,.04);border:1px solid rgba(56,189,248,.12);border-radius:9px;
+  padding:12px 15px;font-size:12.5px;line-height:1.85;margin-top:12px;color:#8ecfe8;display:none}
+.expl.show{display:block;animation:fadeUp .25s ease}
+.expl strong{color:var(--sky)}
+
+.q-actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.btn-p{background:var(--sky);color:#060810;border:none;padding:9px 20px;border-radius:9px;
+  font-size:13px;font-weight:700;font-family:'Noto Sans Thai',sans-serif;cursor:pointer;transition:all .18s;display:none}
+.btn-p:hover{opacity:.85}
+.btn-s{background:var(--card2);color:var(--muted2);border:1px solid var(--border);padding:9px 16px;border-radius:9px;
+  font-size:13px;font-family:'Noto Sans Thai',sans-serif;cursor:pointer;transition:all .18s}
+.btn-s:hover{color:var(--text);border-color:var(--border2)}
+
+/* ── RESULT ── */
+.result-wrap{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:36px;
+  text-align:center;display:none;animation:fadeUp .35s ease}
+.result-wrap.show{display:block}
+.r-stars{font-size:34px;margin-bottom:10px}
+.r-score{font-size:68px;font-weight:900;font-family:'JetBrains Mono',monospace;line-height:1;margin-bottom:4px}
+.r-pct{font-size:13px;color:var(--muted2);margin-bottom:20px}
+.r-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0 24px}
+.rg{background:var(--card2);border:1px solid var(--border);border-radius:11px;padding:13px}
+.rg-n{font-size:22px;font-weight:800;font-family:'JetBrains Mono',monospace}
+.rg-l{font-size:10px;color:var(--muted);margin-top:3px}
+
+/* ── FLASHCARD ── */
+.fc-wrap{perspective:1000px;margin-bottom:18px;cursor:pointer}
+.fc-inner{position:relative;transform-style:preserve-3d;transition:transform .5s;min-height:180px}
+.fc-inner.flipped{transform:rotateY(180deg)}
+.fc-front,.fc-back{position:absolute;width:100%;backface-visibility:hidden;
+  background:var(--card);border:1px solid var(--border);border-radius:15px;padding:28px 24px;
+  display:flex;align-items:center;justify-content:center;text-align:center;min-height:180px}
+.fc-back{transform:rotateY(180deg);background:linear-gradient(135deg,rgba(56,189,248,.08),rgba(167,139,250,.06))}
+.fc-q{font-size:15px;font-weight:600;line-height:1.6}
+.fc-a{font-size:14px;color:var(--green);line-height:1.7;font-family:'JetBrains Mono',monospace}
+.fc-hint{font-size:11px;color:var(--muted);margin-top:8px}
+.fc-nav{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.fc-count{font-size:12px;color:var(--muted);font-family:'JetBrains Mono',monospace;
+  display:flex;align-items:center;background:var(--card);border:1px solid var(--border);
+  border-radius:8px;padding:6px 14px}
+
+/* ── SEARCH ── */
+.search-bar{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--border);
+  border-radius:10px;padding:7px 13px;margin-bottom:16px;transition:all .2s}
+.search-bar:focus-within{border-color:var(--sky)}
+.search-bar input{background:none;border:none;outline:none;color:var(--text);font-size:13px;
+  font-family:'Noto Sans Thai',sans-serif;flex:1;min-width:0}
+.search-bar input::placeholder{color:var(--muted)}
+.search-bar .si{color:var(--muted);font-size:14px}
+.search-results{display:flex;flex-direction:column;gap:7px}
+.sr-item{background:var(--card);border:1px solid var(--border);border-radius:11px;
+  padding:12px 15px;cursor:pointer;transition:all .18s}
+.sr-item:hover{border-color:var(--border2);background:var(--card2)}
+.sr-item .sr-title{font-size:13.5px;font-weight:700;margin-bottom:3px}
+.sr-item .sr-sub{font-size:11px;color:var(--muted2)}
+.sr-empty{text-align:center;padding:32px;color:var(--muted);font-size:13px}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:20px;right:20px;z-index:999;background:var(--card2);border:1px solid var(--border2);
+  border-radius:10px;padding:11px 18px;font-size:12.5px;box-shadow:0 8px 24px rgba(0,0,0,.4);
+  transform:translateY(60px);opacity:0;transition:all .3s;max-width:260px}
+.toast.show{transform:translateY(0);opacity:1}
+
+/* ── RESPONSIVE ── */
+@media(max-width:600px){
+  .dash-grid{grid-template-columns:1fr 1fr}
+  .r-grid{grid-template-columns:1fr 1fr}
+  .main{padding:14px 12px 60px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo"><div class="logo-pulse"></div>MWIT<span style="color:var(--muted)">prep</span></div>
+  <div class="header-tabs">
+    <button class="htab on" id="ht-home" onclick="goPage('home')">🏠 หน้าแรก</button>
+    <button class="htab" id="ht-learn" onclick="goPage('learn')">📚 เรียน</button>
+    <button class="htab" id="ht-quiz" onclick="goPage('quiz')">✏️ ทำโจทย์</button>
+    <button class="htab" id="ht-flash" onclick="goPage('flash')">🃏 Flashcard</button>
+    <button class="htab" id="ht-search" onclick="goPage('search')">🔍 ค้นหา</button>
+  </div>
+  <div class="header-right">
+    <div class="progress-ring-wrap">โจทย์ <strong id="hdr-score">0</strong> ข้อ</div>
+  </div>
+</header>
+
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-label">วิชา</div>
+    <div id="sb-list"></div>
+  </aside>
+
+  <main class="main">
+
+    <!-- HOME -->
+    <div class="page on" id="pg-home">
+      <div class="tip-banner">
+        <div class="tip-banner-icon">🎯</div>
+        <div class="tip-banner-text">
+          <strong>ยินดีต้อนรับสู่ MWIT Prep!</strong><br>
+          เลือกวิชาเพื่อเริ่มเรียน หรือทำโจทย์ทดสอบความเข้าใจ ข้อสอบ MWIT เน้นคิดวิเคราะห์ — อ่านให้เข้าใจดีกว่าท่องจำ
+        </div>
+      </div>
+      <div style="font-size:13px;font-weight:700;margin-bottom:12px;color:var(--muted2)">5 วิชาที่ต้องเตรียม</div>
+      <div class="dash-grid" id="dash-grid"></div>
+      <div class="section-head"><h2>⚡ เริ่มต้นด่วน</h2></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn-s" onclick="goPage('quiz');setQSubject('all')">🎲 ทำโจทย์รวมทุกวิชา</button>
+        <button class="btn-s" onclick="goPage('flash')">🃏 Flashcard สูตร</button>
+        <button class="btn-s" onclick="goPage('search')">🔍 ค้นหาเนื้อหา</button>
+      </div>
+    </div>
+
+    <!-- LEARN -->
+    <div class="page" id="pg-learn">
+      <div id="subj-view"></div>
+      <div id="lesson-view" style="display:none"></div>
+    </div>
+
+    <!-- QUIZ -->
+    <div class="page" id="pg-quiz">
+      <div style="font-size:19px;font-weight:800;margin-bottom:16px">✏️ แบบฝึกหัด</div>
+      <div class="qz-filter" id="qz-filter"></div>
+      <div id="quiz-area"></div>
+    </div>
+
+    <!-- FLASHCARD -->
+    <div class="page" id="pg-flash">
+      <div style="font-size:19px;font-weight:800;margin-bottom:6px">🃏 Flashcard สูตรสำคัญ</div>
+      <div style="font-size:12px;color:var(--muted2);margin-bottom:18px">คลิกการ์ดเพื่อพลิกดูคำตอบ</div>
+      <div class="qz-filter" id="fc-filter"></div>
+      <div class="fc-wrap" id="fc-wrap" onclick="flipCard()">
+        <div class="fc-inner" id="fc-inner">
+          <div class="fc-front"><div><div class="fc-q" id="fc-q"></div><div class="fc-hint">คลิกเพื่อดูคำตอบ</div></div></div>
+          <div class="fc-back"><div><div class="fc-a" id="fc-a"></div></div></div>
+        </div>
+      </div>
+      <div class="fc-nav">
+        <button class="btn-s" onclick="fcPrev()">← ก่อนหน้า</button>
+        <div class="fc-count" id="fc-count">1 / 1</div>
+        <button class="btn-s" onclick="fcNext()">ถัดไป →</button>
+        <button class="btn-p" style="display:flex" onclick="fcShuffle()">🔀 สับไพ่</button>
+      </div>
+    </div>
+
+    <!-- SEARCH -->
+    <div class="page" id="pg-search">
+      <div style="font-size:19px;font-weight:800;margin-bottom:14px">🔍 ค้นหาเนื้อหา</div>
+      <div class="search-bar"><span class="si">🔍</span><input id="search-input" type="text" placeholder="พิมพ์หัวข้อที่ต้องการค้นหา เช่น log, DNA, Newton..." oninput="doSearch(this.value)"></div>
+      <div id="search-out"></div>
+    </div>
+
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ==========================================================
+   FULL DATA
+   ========================================================== */
+const S = {
+  math:{name:'คณิตศาสตร์',icon:'📐',badge:'MATH',hex:'#38bdf8',
+    chapters:[
+      {title:'จำนวนจริงและค่าสัมบูรณ์',desc:'ระบบจำนวน, ค่าสัมบูรณ์, สมบัติ',tags:['จำนวน','|x|','ระบบจำนวน'],
+       sections:[
+        {title:'ระบบจำนวนจริง',icon:'🔢',
+         body:`จำนวนจริง (ℝ) แบ่งเป็น:<br>
+• <strong>จำนวนตรรกยะ (ℚ)</strong>: เขียนเป็น p/q ได้ เช่น 1/2, −3, 0.25<br>
+• <strong>จำนวนอตรรกยะ</strong>: เช่น √2 ≈ 1.414, π ≈ 3.14159<br>
+• ℕ ⊂ ℤ ⊂ ℚ ⊂ ℝ`,
+         formula:{l:'สมบัติการดำเนินการ',c:`สลับที่: a+b=b+a, ab=ba
+เปลี่ยนหมู่: (a+b)+c=a+(b+c)
+แจกแจง: a(b+c)=ab+ac
+ตัวผกผันการบวก: a+(−a)=0
+ตัวผกผันการคูณ: a×(1/a)=1, a≠0`},
+         eg:{q:'จงหา |−7| + |3−10| − |−4|',
+             s:`|−7| = 7
+|3−10| = |−7| = 7
+|−4| = 4
+∴ 7 + 7 − 4 = 10`},
+         tip:'ค่าสัมบูรณ์ = ระยะห่างจาก 0 → ผลลัพธ์ ≥ 0 เสมอ'},
+        {title:'อสมการและค่าสัมบูรณ์',icon:'⚖️',
+         body:`เมื่อ<strong>คูณ/หารด้วยค่าลบ</strong> ต้องกลับเครื่องหมายอสมการทันที<br><br>
+• |x| &lt; a  ⟺  −a &lt; x &lt; a<br>
+• |x| > a  ⟺  x > a หรือ x &lt; −a`,
+         formula:{l:'การแก้อสมการค่าสัมบูรณ์',c:`|ax+b| < c  ⟺  −c < ax+b < c
+|ax+b| > c  ⟺  ax+b > c หรือ ax+b < −c
+|ax+b| = c  ⟺  ax+b = c หรือ ax+b = −c`},
+         eg:{q:'แก้ |3x−6| ≤ 9',
+             s:`−9 ≤ 3x−6 ≤ 9
+−9+6 ≤ 3x ≤ 9+6
+−3 ≤ 3x ≤ 15
+−1 ≤ x ≤ 5
+∴ x ∈ [−1, 5]`},
+         tip:'แทนค่าขอบเขตตรวจสอบเสมอ: x=−1: |3(−1)−6|=9 ≤ 9 ✓'}
+       ]},
+      {title:'สมการและพหุนาม',desc:'สมการกำลังสอง, สมการพหุนาม, Vieta\'s formulas',tags:['Quadratic','พหุนาม','Vieta'],
+       sections:[
+        {title:'สมการกำลังสอง',icon:'📈',
+         body:`ax² + bx + c = 0 (a≠0) วิธีแก้:<br>
+1. <strong>แยกตัวประกอบ</strong>: หา p,q ที่ p+q=b และ pq=ac<br>
+2. <strong>Completing the Square</strong><br>
+3. <strong>Quadratic Formula</strong>`,
+         formula:{l:'Quadratic Formula + Discriminant',c:`x = (−b ± √D) / 2a    โดย D = b²−4ac
+
+D > 0 → 2 คำตอบจริง ต่างกัน
+D = 0 → 1 คำตอบจริง (ซ้ำ)
+D < 0 → ไม่มีคำตอบจริง
+
+Vieta: x₁+x₂ = −b/a
+       x₁·x₂ = c/a`},
+         eg:{q:'x₁, x₂ เป็นรากของ 3x²−8x+4=0 จงหา x₁²+x₂²',
+             s:`Vieta: x₁+x₂ = 8/3, x₁x₂ = 4/3
+x₁²+x₂² = (x₁+x₂)² − 2x₁x₂
+= (8/3)² − 2(4/3)
+= 64/9 − 8/3
+= 64/9 − 24/9
+= 40/9`},
+         tip:'Vieta ช่วยหาคำตอบโดยไม่ต้องแก้สมการจริงๆ — ประหยัดเวลามาก!'},
+        {title:'เศษเหลือและปัจจัย',icon:'➗',
+         body:`<strong>ทฤษฎีบทเศษเหลือ</strong>: ถ้าหาร P(x) ด้วย (x−a) เศษเหลือ = P(a)<br>
+<strong>ทฤษฎีบทปัจจัย</strong>: (x−a) เป็นปัจจัยของ P(x) ⟺ P(a) = 0`,
+         formula:{l:'การหารพหุนาม',c:`P(x) = (x−a)·Q(x) + r
+r = P(a)  ← ทฤษฎีบทเศษเหลือ
+
+ถ้า P(a)=0 → (x−a) เป็นปัจจัย
+ถ้า P(−a/b)=0 → (bx+a) เป็นปัจจัย`},
+         eg:{q:'P(x) = x³ − 4x² + 5x − 2 เมื่อหารด้วย (x−2) เศษเหลือเท่าไร? และ (x−1) เป็นปัจจัยหรือไม่?',
+             s:`เศษเหลือ = P(2) = 8−16+10−2 = 0
+(x−2) จึงเป็นปัจจัยด้วย!
+
+P(1) = 1−4+5−2 = 0
+∴ (x−1) เป็นปัจจัยของ P(x) ✓`},
+         tip:'ลองแทน x = ±1, ±2 ก่อนเสมอ มักเป็นรากของพหุนามในข้อสอบ'}
+       ]},
+      {title:'เลขยกกำลังและลอการิทึม',desc:'กฎ exp, log, ฐาน e, การประยุกต์',tags:['aⁿ','log','ln'],
+       sections:[
+        {title:'กฎเลขยกกำลัง',icon:'⚡',
+         body:`aⁿ หมายถึง a×a×...×a จำนวน n ครั้ง กฎสำคัญต้องจำให้ขึ้นใจ`,
+         formula:{l:'กฎเลขยกกำลัง',c:`aᵐ·aⁿ = aᵐ⁺ⁿ        aᵐ÷aⁿ = aᵐ⁻ⁿ
+(aᵐ)ⁿ = aᵐⁿ         (ab)ⁿ = aⁿbⁿ
+a⁰ = 1 (a≠0)        a⁻ⁿ = 1/aⁿ
+a^(p/q) = ᵍ√(aᵖ)   a^(1/2) = √a`},
+         eg:{q:'ลดรูป: (8^(2/3) × 4^(−1/2)) ÷ 2^(−1)',
+             s:`8^(2/3) = (2³)^(2/3) = 2² = 4
+4^(−1/2) = (2²)^(−1/2) = 2^(−1) = 1/2
+2^(−1) = 1/2
+
+= (4 × 1/2) ÷ (1/2)
+= 2 ÷ (1/2)
+= 4`},
+         tip:'แปลงทุกจำนวนให้เป็นฐาน 2, 3 หรือ 5 ก่อน แล้วใช้กฎได้ทันที'},
+        {title:'ลอการิทึม',icon:'📊',
+         body:`log_a(x) = y  ⟺  aʸ = x<br>
+<strong>log</strong> ทั่วไป = log₁₀ | <strong>ln</strong> = log_e (e≈2.718)`,
+         formula:{l:'กฎลอการิทึม',c:`logₐ(mn) = logₐm + logₐn
+logₐ(m/n) = logₐm − logₐn
+logₐ(mⁿ) = n·logₐm
+logₐa = 1    logₐ1 = 0
+เปลี่ยนฐาน: logₐx = log_b(x)/log_b(a)
+log_a(b) = 1/log_b(a)`},
+         eg:{q:'แก้สมการ: log₂(x+3) + log₂(x−1) = 5',
+             s:`log₂[(x+3)(x−1)] = 5
+(x+3)(x−1) = 2⁵ = 32
+x²+2x−3 = 32
+x²+2x−35 = 0
+(x+7)(x−5) = 0
+x = −7 หรือ x = 5
+ตรวจ: x=−7 → log₂(−4) ❌ (log ของ neg ไม่ได้)
+∴ x = 5`},
+         tip:'อย่าลืมตรวจว่า argument ของ log > 0 เสมอ'}
+       ]},
+      {title:'ฟังก์ชันและกราฟ',desc:'โดเมน เรนจ์ กราฟ ฟังก์ชันประกอบ ผกผัน',tags:['f(x)','Domain','Inverse'],
+       sections:[
+        {title:'โดเมนและเรนจ์',icon:'🗺️',
+         body:`<strong>โดเมน</strong>: input ที่รับได้ | <strong>เรนจ์</strong>: output ที่ได้จริง<br>
+ข้อจำกัด: ตัวส่วน≠0, √(≥0), log(>0)`,
+         formula:{l:'หาโดเมน',c:`f(x)=1/(x−a)      → x≠a
+f(x)=√(g(x))     → g(x)≥0
+f(x)=log(g(x))   → g(x)>0
+f(x)=√(g(x))/h(x) → g(x)≥0 AND h(x)≠0`},
+         eg:{q:'หาโดเมนของ f(x) = log(x−2) / √(6−x)',
+             s:`เงื่อนไข 1: x−2 > 0 → x > 2
+เงื่อนไข 2: 6−x > 0 → x < 6 (ตัวส่วน ≠ 0)
+∴ D = (2, 6)`},
+         tip:'วาด number line ช่วยหาจุดตัดของเงื่อนไขได้ง่ายขึ้น'},
+        {title:'ฟังก์ชันประกอบและผกผัน',icon:'🔄',
+         body:`<strong>(f∘g)(x) = f(g(x))</strong>: ทำ g ก่อน แล้วส่งผลให้ f<br>
+<strong>f⁻¹(x)</strong>: สลับ domain/range ของ f (ต้องเป็น 1-1)`,
+         formula:{l:'ฟังก์ชันผกผัน',c:`หา f⁻¹: ให้ y=f(x) แล้วแก้หา x แล้วเขียน f⁻¹(x)=...
+f∘f⁻¹(x) = x  และ  f⁻¹∘f(x) = x
+กราฟ f⁻¹ = กราฟ f สะท้อนผ่าน y=x`},
+         eg:{q:'ถ้า f(x)=2x+1 และ g(x)=x² หา (g∘f)(x) และ f⁻¹(x)',
+             s:`(g∘f)(x) = g(f(x)) = g(2x+1) = (2x+1)²
+
+f⁻¹: y=2x+1 → x=(y−1)/2
+∴ f⁻¹(x) = (x−1)/2`},
+         tip:'f∘g ≠ g∘f ลำดับสำคัญมาก! และ f⁻¹ ≠ 1/f(x)'}
+       ]},
+      {title:'ตรีโกณมิติ',desc:'อัตราส่วนตรีโก วงกลมหน่วย เรเดียน สูตรบวก',tags:['sin','cos','tan','เรเดียน'],
+       sections:[
+        {title:'อัตราส่วนตรีโกณมิติ',icon:'📐',
+         body:`ในสามเหลี่ยมมุมฉากที่มุม θ:<br>
+sin θ = ตรงข้าม/ด้านเอียง | cos θ = ประชิด/ด้านเอียง | tan θ = ตรงข้าม/ประชิด`,
+         formula:{l:'ตารางค่ามาตรฐาน',c:`θ    | 0°  | 30°  | 45°  | 60°  | 90°
+sin  |  0  | 1/2  | √2/2 | √3/2 |  1
+cos  |  1  | √3/2 | √2/2 | 1/2  |  0
+tan  |  0  | 1/√3 |  1   |  √3  |  ∞
+
+เอกลักษณ์: sin²θ+cos²θ=1
+           1+tan²θ=sec²θ
+           1+cot²θ=csc²θ`},
+         eg:{q:'ถ้า tanθ = 4/3 และ 0<θ<90° จงหา sinθ + cosθ',
+             s:`tan=4/3 → ด้านตรงข้าม=4, ด้านประชิด=3
+ด้านเอียง = √(4²+3²) = √25 = 5
+sin θ = 4/5, cos θ = 3/5
+sinθ+cosθ = 4/5+3/5 = 7/5`},
+         tip:'จำชุด 3-4-5 ไว้ใช้ได้บ่อยมากในข้อสอบ!'},
+        {title:'สูตรบวกมุมและมุมสองเท่า',icon:'🌀',
+         body:`สูตรบวกช่วยคำนวณค่าตรีโกณมิติของมุมที่ไม่มีในตาราง เช่น 15°, 75°, 195°`,
+         formula:{l:'สูตรบวก/ลบและมุม 2 เท่า',c:`sin(A±B) = sinAcosB ± cosAsinB
+cos(A±B) = cosAcosB ∓ sinAsinB
+tan(A±B) = (tanA±tanB)/(1∓tanAtanB)
+
+sin2A = 2sinAcosA
+cos2A = cos²A−sin²A = 1−2sin²A = 2cos²A−1
+tan2A = 2tanA/(1−tan²A)`},
+         eg:{q:'หาค่า cos 15°',
+             s:`cos15° = cos(45°−30°)
+= cos45°cos30° + sin45°sin30°
+= (√2/2)(√3/2) + (√2/2)(1/2)
+= √6/4 + √2/4
+= (√6+√2)/4`},
+         tip:'cos(A−B)=cosAcosB + sinAsinB (เครื่องหมาย + เหมือนกัน ต่างจาก sin!)'}
+       ]},
+      {title:'ลำดับและอนุกรม',desc:'AP, GP, ผลรวม, ลำดับเรขาคณิต',tags:['AP','GP','Σ'],
+       sections:[
+        {title:'ลำดับเลขคณิต (AP)',icon:'📏',
+         body:`ลำดับที่พจน์ติดกันต่างกันเท่ากัน (ผลต่างร่วม d)`,
+         formula:{l:'Arithmetic Progression',c:`พจน์ที่ n: aₙ = a₁ + (n−1)d
+ผลรวม n พจน์: Sₙ = n(a₁+aₙ)/2 = n[2a₁+(n−1)d]/2
+a₁ = พจน์แรก, d = ผลต่างร่วม`},
+         eg:{q:'AP: 3, 7, 11, ... จงหาพจน์ที่ 20 และผลรวม 20 พจน์แรก',
+             s:`a₁=3, d=4
+a₂₀ = 3+(20−1)×4 = 3+76 = 79
+S₂₀ = 20(3+79)/2 = 20×82/2 = 820`},
+         tip:'d = aₙ₊₁ − aₙ คือความต่างของพจน์ติดกัน'},
+        {title:'ลำดับเรขาคณิต (GP)',icon:'📐',
+         body:`ลำดับที่พจน์ติดกันมีอัตราส่วนเท่ากัน (อัตราส่วนร่วม r)`,
+         formula:{l:'Geometric Progression',c:`พจน์ที่ n: aₙ = a₁·rⁿ⁻¹
+ผลรวม n พจน์: Sₙ = a₁(rⁿ−1)/(r−1), r≠1
+ผลรวมอนันต์: S∞ = a₁/(1−r), |r|<1`},
+         eg:{q:'GP: 2, 6, 18, ... จงหาผลรวม 6 พจน์แรก',
+             s:`a₁=2, r=3
+S₆ = 2(3⁶−1)/(3−1)
+= 2(729−1)/2
+= 728`},
+         tip:'|r|<1 ถึงจะมีผลรวมอนันต์ได้ ถ้า |r|≥1 ผลรวมไม่มีขีดจำกัด'}
+       ]},
+      {title:'ความน่าจะเป็นและสถิติ',desc:'การนับ Permutation Combination ความน่าจะเป็น',tags:['P(n,r)','C(n,r)','Probability'],
+       sections:[
+        {title:'Permutation และ Combination',icon:'🎲',
+         body:`<strong>P(n,r)</strong>: จัด r จาก n สนใจลำดับ<br>
+<strong>C(n,r)</strong>: เลือก r จาก n ไม่สนลำดับ`,
+         formula:{l:'สูตรการนับ',c:`P(n,r) = n!/(n−r)!
+C(n,r) = n!/[r!(n−r)!]  = P(n,r)/r!
+n! = n×(n−1)×...×2×1
+0! = 1    1! = 1
+
+C(n,r) = C(n,n−r)  ← สมมาตร
+สูตร Pascal: C(n,r) = C(n−1,r−1)+C(n−1,r)`},
+         eg:{q:'ทีม 10 คน เลือกกัปตัน 1 คน รองกัปตัน 1 คน และสมาชิก 3 คน มีกี่วิธี?',
+             s:`กัปตัน+รองกัปตัน: P(10,2) = 10×9 = 90 วิธี
+เลือกสมาชิก 3 จาก 8 ที่เหลือ: C(8,3) = 56 วิธี
+รวม: 90 × 56 = 5,040 วิธี`},
+         tip:'สนใจลำดับ/ตำแหน่ง → P | ไม่สนลำดับ → C'},
+        {title:'ความน่าจะเป็น',icon:'🎯',
+         body:`P(A) = n(A)/n(S) โดย n(A) = ผลลัพธ์ที่ต้องการ, n(S) = ผลลัพธ์ทั้งหมด`,
+         formula:{l:'กฎความน่าจะเป็น',c:`0 ≤ P(A) ≤ 1
+P(A') = 1 − P(A)
+P(A∪B) = P(A)+P(B)−P(A∩B)
+Mutually exclusive: P(A∩B)=0 → P(A∪B)=P(A)+P(B)
+Independent: P(A∩B)=P(A)·P(B)
+Conditional: P(A|B)=P(A∩B)/P(B)`},
+         eg:{q:'ถุงมีลูกบอลแดง 5 ลูก น้ำเงิน 3 ลูก เขียว 2 ลูก สุ่มหยิบ 2 ลูก (ไม่คืน) P(แดง 2 ลูก) = ?',
+             s:`C(5,2)/C(10,2) = 10/45 = 2/9`},
+         tip:'ไม่คืน → C | คืน → แต่ละครั้งอิสระกัน'}
+       ]}
+    ],
+    quiz:[
+      {q:'|2x−5| = 7 มีคำตอบกี่ค่า และผลรวมคือ?',opts:['2 ค่า, ผลรวม=5','2 ค่า, ผลรวม=6','1 ค่า, x=6','2 ค่า, ผลรวม=5'],ans:0,diff:'med',
+       exp:'2x−5=7 → x=6  หรือ  2x−5=−7 → x=−1\nผลรวม = 6+(−1) = 5'},
+      {q:'สมการ x²−5x+k=0 มีรากซ้ำ k มีค่าเท่าไร?',opts:['25/4','5/2','25','5'],ans:0,diff:'med',
+       exp:'D=0 → b²−4ac=0 → 25−4k=0 → k=25/4'},
+      {q:'log₃81 = ?',opts:['3','4','9','27'],ans:1,diff:'easy',exp:'3⁴=81 ∴ log₃81=4'},
+      {q:'f(x)=x+2, g(x)=x² จงหา (f∘g)(3)',opts:['11','25','7','9'],ans:0,diff:'easy',
+       exp:'(f∘g)(3)=f(g(3))=f(9)=9+2=11'},
+      {q:'AP: 5, 8, 11, ... พจน์ที่ 15 คือ?',opts:['47','44','50','41'],ans:0,diff:'easy',
+       exp:'a₁=5, d=3\na₁₅=5+(15−1)×3=5+42=47'},
+      {q:'GP ที่ a₁=2, r=3 ผลรวม 5 พจน์แรก = ?',opts:['242','243','121','244'],ans:0,diff:'med',
+       exp:'S₅=2(3⁵−1)/(3−1)=2×242/2=242'},
+      {q:'C(8,3) = ?',opts:['56','336','24','168'],ans:0,diff:'easy',
+       exp:'C(8,3)=8!/(3!×5!)=(8×7×6)/(3×2×1)=336/6=56'},
+      {q:'sin30°×cos60° + cos30°×sin60° = ?',opts:['1','√3/2','1/2','√2/2'],ans:0,diff:'med',
+       exp:'= sin(30°+60°) = sin90° = 1'},
+      {q:'โดเมนของ f(x)=√(x−1)/(x−4) คือ?',opts:['[1,∞)','[1,4)∪(4,∞)','(1,4)','[1,4]'],ans:1,diff:'hard',
+       exp:'x−1≥0 → x≥1 และ x≠4\n∴ [1,4)∪(4,∞)'},
+      {q:'P(x)=x³+3x²−4 หาร (x−1) เศษเหลือ = ?',opts:['0','2','−4','6'],ans:0,diff:'med',
+       exp:'P(1)=1+3−4=0 ∴ เศษ=0 แปลว่า (x−1) เป็นปัจจัย!'}
+    ]},
+
+  phys:{name:'ฟิสิกส์',icon:'⚡',badge:'PHYS',hex:'#fb923c',
+    chapters:[
+      {title:'จลนศาสตร์และกฎนิวตัน',desc:'ความเร็ว ความเร่ง สมการ SUVAT กฎ 3 ข้อ',tags:['SUVAT','F=ma','Newton'],
+       sections:[
+        {title:'สมการจลนศาสตร์',icon:'🏃',
+         body:`การเคลื่อนที่ด้วยความเร่งสม่ำเสมอ — สมการ SUVAT ใช้ได้เมื่อ a = คงที่`,
+         formula:{l:'สมการ SUVAT (ความเร่งคงที่)',c:`v = u + at
+s = ut + ½at²
+v² = u² + 2as
+s = (u+v)t/2
+
+u=ความเร็วต้น (m/s), v=ความเร็วปลาย
+a=ความเร่ง (m/s²), s=ระยะกระจัด (m), t=เวลา (s)
+g = 10 m/s² (ลงมา, บนโลก)`},
+         eg:{q:'ลูกบอลตกอิสระจากหยุดนิ่ง หลัง 3 วินาที หาความเร็วและระยะตก',
+             s:`u=0, a=g=10 m/s², t=3s
+v = 0+10×3 = 30 m/s
+s = 0+½×10×9 = 45 m`},
+         tip:'ตกอิสระ: u=0, a=g=10. ขว้างขึ้น: u=+, a=−10 (ต้านทาน)'},
+        {title:'กฎนิวตันและการประยุกต์',icon:'🍎',
+         body:`<strong>กฎ 1</strong>: ความเฉื่อย — วัตถุรักษาสภาพถ้า ΣF=0<br>
+<strong>กฎ 2</strong>: F=ma — แรงสุทธิ<br>
+<strong>กฎ 3</strong>: แรงกิริยา = แรงปฏิกิริยา (คนละวัตถุ!)`,
+         formula:{l:'แรงสำคัญ',c:`F_net = ma
+น้ำหนัก W = mg (ลงมาเสมอ)
+แรงปกติ N: ตั้งฉากกับผิว (ขึ้น บนพื้นราบ)
+แรงเสียดทาน f = μN
+แรงในเชือก T (ทั้งสองปลายเท่ากัน ถ้าเชือกเบา)`},
+         eg:{q:'วัตถุ 4 kg บนพื้น μ=0.3 ถูกดึงด้วยแรง 20 N แนวนอน จงหาความเร่ง',
+             s:`N = mg = 4×10 = 40 N
+f = μN = 0.3×40 = 12 N
+F_net = 20−12 = 8 N
+a = F/m = 8/4 = 2 m/s²`},
+         tip:'วาด FBD (Free Body Diagram) ก่อนทำโจทย์ทุกครั้ง'},
+        {title:'โพรเจกไทล์',icon:'🎯',
+         body:`แนวนอน: ความเร็วคงที่ (aₓ=0)<br>
+แนวดิ่ง: a=g ลงมา (อิสระจากแนวนอน)`,
+         formula:{l:'สมการโพรเจกไทล์',c:`แนวนอน: x = v₀cosθ·t
+แนวดิ่ง: y = v₀sinθ·t − ½gt²
+
+ความสูงสูงสุด: H = (v₀sinθ)²/2g
+เวลาถึงสูงสุด: t_H = v₀sinθ/g
+ระยะพิสัย: R = v₀²sin2θ/g
+R สูงสุดที่ θ=45°`},
+         eg:{q:'ยิงด้วย v₀=30 m/s มุม 30° จงหา H, R',
+             s:`H = (30×sin30°)²/(2×10) = (15)²/20 = 225/20 = 11.25 m
+R = 30²×sin60°/10 = 900×(√3/2)/10 = 45√3 ≈ 77.9 m`},
+         tip:'R max ที่ 45°, มุมสมมาตร: R(30°)=R(60°)'}
+       ]},
+      {title:'งานพลังงานและโมเมนตัม',desc:'W=Fd กฎอนุรักษ์พลังงาน โมเมนตัม การชน',tags:['KE','PE','โมเมนตัม'],
+       sections:[
+        {title:'งานและพลังงาน',icon:'⚡',
+         body:`<strong>งาน W</strong> = แรง × ระยะทาง (ส่วนที่ขนานกัน)<br>
+<strong>KE</strong> = พลังงานจลน์ | <strong>PE</strong> = พลังงานศักย์`,
+         formula:{l:'สูตรงานและพลังงาน',c:`W = Fdcosθ  (θ = มุมระหว่าง F กับ d)
+KE = ½mv²
+PE_gravity = mgh
+ทฤษฎีบทงาน: W_net = ΔKE
+อนุรักษ์พลังงาน: KE₁+PE₁ = KE₂+PE₂ (ไม่มีแรงต้าน)
+กำลัง P = W/t = Fv`},
+         eg:{q:'วัตถุ 2 kg ตกจาก 20 m ความเร็วขณะถึงพื้น?',
+             s:`อนุรักษ์พลังงาน (ไม่มีแรงต้าน):
+mgh = ½mv²  → มวลตัดออก
+v = √(2gh) = √(2×10×20) = √400 = 20 m/s`},
+         tip:'มวลตัดออกจากสมการ! ความเร็วตกไม่ขึ้นกับมวล'},
+        {title:'โมเมนตัมและการชน',icon:'💥',
+         body:`<strong>โมเมนตัม p = mv</strong> เป็นปริมาณเวกเตอร์<br>
+กฎอนุรักษ์: p_before = p_after (ถ้าแรงภายนอก = 0)`,
+         formula:{l:'การชน',c:`อนุรักษ์โมเมนตัม: m₁u₁+m₂u₂ = m₁v₁+m₂v₂
+การชนแบบยืดหยุ่น (elastic): อนุรักษ์ทั้ง p และ KE
+การชนแบบไม่ยืดหยุ่น (inelastic): อนุรักษ์เฉพาะ p
+การชนติดกัน (perfectly inelastic): v₁=v₂=V
+Impulse: J = FΔt = Δp`},
+         eg:{q:'รถ A มวล 2000 kg วิ่ง 20 m/s ชนกับรถ B มวล 1000 kg หยุดนิ่ง แล้วติดกัน หา V',
+             s:`m₁u₁+m₂u₂ = (m₁+m₂)V
+2000×20 + 1000×0 = 3000×V
+V = 40000/3000 = 40/3 ≈ 13.3 m/s`},
+         tip:'ชนติดกัน = perfectly inelastic → ใช้สมการง่ายสุด'}
+       ]},
+      {title:'คลื่นและแสง',desc:'สมบัติคลื่น เสียง แสง การสะท้อน หักเห',tags:['คลื่น','v=fλ','แสง'],
+       sections:[
+        {title:'คลื่นกลและเสียง',icon:'🌊',
+         body:`<strong>คลื่น</strong> = การส่งพลังงานโดยไม่นำพาสสาร<br>
+คลื่นตามขวาง (transverse), คลื่นตามยาว (longitudinal — เสียง)`,
+         formula:{l:'สมการคลื่น',c:`v = fλ
+T = 1/f
+ความเร็วเสียง ≈ 340 m/s (อากาศ 25°C)
+ความเร็วเสียงเพิ่มตามอุณหภูมิ
+Doppler: f' = f·(v±vobs)/(v∓vsrc)`},
+         eg:{q:'เสียงความถี่ 440 Hz ในอากาศ (v=340 m/s) หา λ',
+             s:`λ = v/f = 340/440 ≈ 0.773 m`},
+         tip:'เสียงแหลม=f สูง=λ สั้น | เสียงทุ้ม=f ต่ำ=λ ยาว'}
+       ]},
+      {title:'ไฟฟ้าและแม่เหล็กไฟฟ้า',desc:'กฎโอห์ม วงจร ความต้านทาน ไฟฟ้าสถิต',tags:['Ohm','วงจร','R'],
+       sections:[
+        {title:'กฎโอห์มและวงจรไฟฟ้า',icon:'🔌',
+         body:`<strong>กฎโอห์ม</strong>: V = IR (ใช้ได้กับตัวนำที่อุณหภูมิคงที่)<br>
+วงจรอนุกรม vs ขนาน`,
+         formula:{l:'วงจรไฟฟ้า',c:`V = IR   I = V/R   R = V/I
+อนุกรม: R_total = R₁+R₂+R₃  (I เท่ากัน)
+ขนาน: 1/R_total = 1/R₁+1/R₂  (V เท่ากัน)
+กำลังไฟฟ้า: P = VI = I²R = V²/R
+พลังงาน: E = Pt`},
+         eg:{q:'R₁=4Ω, R₂=6Ω ต่ออนุกรม V=20V หา I และ V ตกคร่อม R₁',
+             s:`R_total = 4+6 = 10 Ω
+I = V/R = 20/10 = 2 A
+V₁ = IR₁ = 2×4 = 8 V`},
+         tip:'อนุกรม: I เท่า, V แบ่ง | ขนาน: V เท่า, I แบ่ง'}
+       ]}
+    ],
+    quiz:[
+      {q:'รถออกตัว u=5 m/s, a=2 m/s² หลัง 4s ระยะทาง = ?',opts:['36 m','44 m','40 m','20 m'],ans:0,diff:'med',
+       exp:'s=ut+½at²=5(4)+½(2)(16)=20+16=36 m'},
+      {q:'วัตถุ 6 kg, a=4 m/s² F_net = ?',opts:['24 N','1.5 N','10 N','48 N'],ans:0,diff:'easy',
+       exp:'F=ma=6×4=24 N'},
+      {q:'โพรเจกไทล์ v₀=20 m/s, θ=45° ระยะพิสัย = ?',opts:['40 m','20 m','80 m','10 m'],ans:0,diff:'med',
+       exp:'R=v₀²sin2θ/g=400×sin90°/10=400/10=40 m'},
+      {q:'วัตถุ 3 kg ตกจาก 45 m ความเร็วก่อนถึงพื้น?',opts:['30 m/s','45 m/s','15 m/s','90 m/s'],ans:0,diff:'med',
+       exp:'v=√(2gh)=√(2×10×45)=√900=30 m/s'},
+      {q:'คลื่น f=500 Hz, v=340 m/s หา λ',opts:['0.68 m','170 m','1.47 m','0.34 m'],ans:0,diff:'easy',
+       exp:'λ=v/f=340/500=0.68 m'},
+      {q:'R₁=3Ω, R₂=6Ω ต่อขนาน R_total = ?',opts:['2 Ω','9 Ω','4.5 Ω','18 Ω'],ans:0,diff:'med',
+       exp:'1/R=1/3+1/6=2/6+1/6=3/6=1/2 → R=2 Ω'},
+      {q:'ออกแรง 50 N ทำมุม 60° ดันไป 10 m W = ?',opts:['250 J','500 J','433 J','125 J'],ans:0,diff:'med',
+       exp:'W=Fdcosθ=50×10×cos60°=500×0.5=250 J'},
+      {q:'รถ A (2 kg, 6 m/s) ชนกับ B (3 kg หยุดนิ่ง) ติดกัน V = ?',opts:['2.4 m/s','3 m/s','4 m/s','1.2 m/s'],ans:0,diff:'hard',
+       exp:'m₁u₁=(m₁+m₂)V → 2×6=5×V → V=12/5=2.4 m/s'}
+    ]},
+
+  chem:{name:'เคมี',icon:'⚗️',badge:'CHEM',hex:'#4ade80',
+    chapters:[
+      {title:'อะตอมและตารางธาตุ',desc:'โครงสร้างอะตอม ตารางธาตุ แนวโน้มสมบัติ',tags:['Z','A','ตารางธาตุ'],
+       sections:[
+        {title:'โครงสร้างอะตอม',icon:'⚛️',
+         body:`<strong>นิวเคลียส</strong>: โปรตอน (p⁺) + นิวตรอน (n⁰)<br>
+<strong>อิเล็กตรอน</strong> (e⁻): วงโคจรรอบนิวเคลียส<br>
+<strong>Z</strong> = เลขอะตอม = จำนวน p = จำนวน e (อะตอมสะอาด)`,
+         formula:{l:'อนุภาคในอะตอม',c:`Z = p = e (neutral atom)
+A = p + n  →  n = A−Z
+ไอออน M⁺ˣ → e = Z−x
+ไอออน M⁻ˣ → e = Z+x
+ไอโซโทป: Z เท่ากัน, n ต่างกัน`},
+         eg:{q:'₂₀Ca⁴⁰ และ Ca²⁺ มี p, n, e กี่ตัว?',
+             s:`Ca: Z=20, A=40, n=20
+Ca neutral: p=20, n=20, e=20
+Ca²⁺: สูญเสีย 2e⁻ → e=18
+p=20, n=20, e=18`},
+         tip:'Z = identity ของธาตุ — Z เปลี่ยนแปลงไม่ได้ ต่างกันคือต่างธาตุกัน'},
+        {title:'ตารางธาตุและแนวโน้ม',icon:'📋',
+         body:`<strong>คาบ</strong>: แถวนอน = จำนวนชั้น e | <strong>หมู่</strong>: แถวดิ่ง = เวเลนซ์ e`,
+         formula:{l:'แนวโน้มสมบัติในตาราง',c:`                ↓ คาบ    → หมู่ขวา
+รัศมีอะตอม         ↑         ↓
+IE (พลังงานไอออไนเซชัน) ↓    ↑
+EN (อิเล็กโตรเนกาติวิตี) ↓   ↑
+สภาพโลหะ           ↑         ↓
+
+F = EN สูงสุด | Cs/Fr = IE ต่ำสุด`},
+         eg:{q:'เรียง Na, Mg, Al ตามขนาดรัศมีอะตอมจากใหญ่ไปเล็ก',
+             s:`ทั้ง 3 อยู่ Period 3 เดียวกัน (Z: 11, 12, 13)
+Z เพิ่ม → ดึง e⁻ มากขึ้น → รัศมีเล็กลง
+Na > Mg > Al`},
+         tip:'SAME PERIOD: Z↑ → รัศมี↓ | SAME GROUP: ลงล่าง → รัศมี↑'}
+       ]},
+      {title:'พันธะเคมี',desc:'พันธะไอออนิก โคเวเลนต์ โลหะ รูปร่างโมเลกุล',tags:['พันธะ','VSEPR','Lewis'],
+       sections:[
+        {title:'พันธะไอออนิกและโคเวเลนต์',icon:'🔗',
+         body:`<strong>ไอออนิก</strong>: โลหะ→อโลหะ, ถ่ายโอน e⁻ (ΔEN > 1.7)<br>
+<strong>โคเวเลนต์</strong>: อโลหะ→อโลหะ, ใช้ e⁻ ร่วม (ΔEN < 1.7)<br>
+<strong>โลหะ</strong>: e⁻ เคลื่อนที่อิสระใน "ทะเล e⁻"`,
+         formula:{l:'กฎออกเตตและ Lewis Structure',c:`เป้าหมาย: ทุกอะตอมมี e⁻ รอบนอก 8 (H ต้องการ 2)
+วิธีเขียน Lewis:
+1. นับ e⁻ เวเลนซ์ทั้งหมด
+2. สร้างพันธะเดี่ยวก่อน
+3. เติม lone pair ให้ครบออกเตต
+4. ถ้ายังขาด → พันธะคู่/สาม`},
+         eg:{q:'เขียน Lewis structure ของ CO₂ และระบุพันธะ',
+             s:`C มี 4 e⁻ เวเลนซ์, O มี 6 e⁻ each
+รวม = 4+6+6 = 16 e⁻
+โครงสร้าง: O=C=O (พันธะคู่สองข้าง)
+C ครบ 8, O แต่ละตัวมี 2 lone pairs + พันธะคู่ = 8 ✓`},
+         tip:'ΔEN > 1.7 → ไอออนิก | 0.5-1.7 → โคเวเลนต์มีขั้ว | <0.5 → ไม่มีขั้ว'},
+        {title:'VSEPR และรูปร่างโมเลกุล',icon:'🔮',
+         body:`VSEPR: กลุ่ม e⁻ ผลักกัน → รูปร่างที่ผลักกันน้อยสุด`,
+         formula:{l:'รูปร่างโมเลกุล',c:`กลุ่ม e⁻   Lone pairs  รูปร่าง          มุมพันธะ
+2          0          เส้นตรง          180°
+3          0          สามเหลี่ยมแบน     120°
+3          1          งอ              <120°
+4          0          จัตุรมุข          109.5°
+4          1          พีระมิดสามเหลี่ยม  <109.5°
+4          2          งอ              <109.5°`},
+         eg:{q:'H₂O มี e⁻ กี่กลุ่มรอบ O และรูปร่างเป็นอย่างไร?',
+             s:`O: e⁻เวเลนซ์=6, สร้างพันธะกับ H 2 อะตอม
+→ e⁻ที่เหลือ = 6−2 = 4 → 2 lone pairs
+รวม 4 กลุ่ม (2 พันธะ + 2 lone pair)
+รูปร่าง: bent (งอ) มุมพันธะ ≈ 104.5°`},
+         tip:'Lone pair ดันมากกว่าพันธะ → มุมพันธะน้อยกว่าค่า ideal'}
+       ]},
+      {title:'โมลและสโตอิชิโอเมตรี',desc:'โมล มวลโมลาร์ ดุลสมการ ผลผลิตร้อยละ',tags:['mol','M','ดุลสมการ'],
+       sections:[
+        {title:'โมลและมวลโมลาร์',icon:'⚖️',
+         body:`<strong>1 mol</strong> = 6.022×10²³ อนุภาค (Avogadro's number Nₐ)<br>
+<strong>มวลโมลาร์ M</strong> (g/mol) = ผลรวมมวลอะตอม`,
+         formula:{l:'การคำนวณโมล',c:`n = m/M    (n=mol, m=g, M=g/mol)
+n = N/Nₐ   (N=จำนวนอนุภาค)
+n = V/22.4  (แก๊สที่ STP, V=ลิตร)
+n = cV     (c=ความเข้มข้น mol/L, V=ลิตร)
+
+มวลโมลาร์ที่ต้องจำ:
+H=1, C=12, N=14, O=16, Na=23, Cl=35.5, Ca=40`},
+         eg:{q:'NaCl 117 g มีกี่โมล กี่โมเลกุล และถ้าละลายใน 2L ความเข้มข้น = ?',
+             s:`M(NaCl) = 23+35.5 = 58.5 g/mol
+n = 117/58.5 = 2 mol
+จำนวน = 2 × 6.022×10²³ = 1.204×10²⁴
+c = n/V = 2/2 = 1 mol/L`},
+         tip:'ท่องมวลอะตอมสำคัญให้คล่อง ช่วยประหยัดเวลาข้อสอบมาก'}
+       ]},
+      {title:'กรด-เบสและสมดุล',desc:'pH, pOH, Ka Kb, บัฟเฟอร์, สมดุลเคมี',tags:['pH','Ka','Le Chatelier'],
+       sections:[
+        {title:'กรด-เบสและ pH',icon:'🧪',
+         body:`<strong>กรด</strong>: ให้ H⁺ | <strong>เบส</strong>: รับ H⁺ (นิยาม Brønsted-Lowry)<br>
+pH = −log[H⁺] | pOH = −log[OH⁻]`,
+         formula:{l:'pH และ Kw',c:`Kw = [H⁺][OH⁻] = 1×10⁻¹⁴ (25°C)
+pH + pOH = 14
+กรดแก่: HCl, HNO₃, H₂SO₄, HClO₄
+เบสแก่: NaOH, KOH, Ca(OH)₂
+กรดอ่อน: CH₃COOH (Ka ≈ 1.8×10⁻⁵)
+pH กรดแก่ n mol/L: pH = −log(n)`},
+         eg:{q:'HCl 0.01 mol/L pH = ?',
+             s:`HCl → H⁺ + Cl⁻ (แตกตัว 100%)
+[H⁺] = 0.01 = 10⁻² mol/L
+pH = −log(10⁻²) = 2`},
+         tip:'pH<7=กรด, pH=7=กลาง, pH>7=เบส ที่ 25°C'}
+       ]}
+    ],
+    quiz:[
+      {q:'₁₇Cl มีนิวตรอนกี่ตัว? (A=35)',opts:['17','18','35','52'],ans:1,diff:'easy',
+       exp:'n=A−Z=35−17=18'},
+      {q:'ธาตุใดมีรัศมีอะตอมใหญ่สุดใน Period 3?',opts:['Al','Na','Cl','Ar'],ans:1,diff:'med',
+       exp:'Na อยู่ซ้ายสุด Period 3, Z=11 น้อยสุด → รัศมีใหญ่สุด'},
+      {q:'H₂O 90g มีกี่โมล?',opts:['3','4','5','6'],ans:2,diff:'easy',
+       exp:'M(H₂O)=18 g/mol, n=90/18=5 mol'},
+      {q:'รูปร่างโมเลกุล NH₃ คือ?',opts:['เส้นตรง','จัตุรมุข','พีระมิดสามเหลี่ยม','สามเหลี่ยมแบน'],ans:2,diff:'med',
+       exp:'N: 4 กลุ่ม e⁻ (3 พันธะ + 1 lone pair) → พีระมิดสามเหลี่ยม'},
+      {q:'HNO₃ 0.001 mol/L pH = ?',opts:['1','2','3','4'],ans:2,diff:'med',
+       exp:'HNO₃ แก่ → [H⁺]=0.001=10⁻³ → pH=3'},
+      {q:'ไอออน Na⁺ มีอิเล็กตรอนกี่ตัว? (Z=11)',opts:['11','10','12','9'],ans:1,diff:'easy',
+       exp:'Na สูญเสีย 1e⁻ → e=11−1=10'},
+      {q:'NaOH 80g มีกี่โมล? (M=40)',opts:['1','2','3','4'],ans:1,diff:'easy',
+       exp:'n=80/40=2 mol'}
+    ]},
+
+  bio:{name:'ชีววิทยา',icon:'🧬',badge:'BIO',hex:'#f472b6',
+    chapters:[
+      {title:'เซลล์และกระบวนการชีวิต',desc:'ออร์แกเนลล์ เยื่อหุ้ม การลำเลียง การแบ่งเซลล์',tags:['เซลล์','Osmosis','Mitosis'],
+       sections:[
+        {title:'ออร์แกเนลล์และหน้าที่',icon:'🔬',
+         body:`เซลล์ = หน่วยพื้นฐานของชีวิต มี 2 ประเภทหลัก:<br>
+<strong>Prokaryote</strong>: ไม่มีนิวเคลียสแท้ (แบคทีเรีย)<br>
+<strong>Eukaryote</strong>: มีนิวเคลียสและออร์แกเนลล์ (พืช สัตว์ เชื้อรา)`,
+         formula:{l:'เซลล์พืช vs สัตว์',c:`ออร์แกเนลล์          พืช   สัตว์
+ผนังเซลล์ (cellulose)  ✓     ✗
+คลอโรพลาสต์           ✓     ✗
+แวคิวโอลใหญ่           ✓     ✗ (เล็ก)
+Centriole             ✗     ✓
+ไลโซโซม               ✗*    ✓
+ไมโตคอนเดรีย           ✓     ✓
+นิวเคลียส             ✓     ✓
+ริโบโซม               ✓     ✓
+ER, Golgi             ✓     ✓`},
+         eg:{q:'ออร์แกเนลล์ใดสำคัญที่สุดในเซลล์กล้ามเนื้อและทำไม?',
+             s:`ไมโตคอนเดรีย
+กล้ามเนื้อต้องการพลังงาน ATP มาก
+ไมโตคอนเดรียทำ Cellular Respiration:
+C₆H₁₂O₆+6O₂ → 6CO₂+6H₂O+ATP (~36-38 ATP/glucose)`},
+         tip:'"ไมโต=พลังงาน, คลอโร=สังเคราะห์แสง, ริโบ=โปรตีน, Golgi=ขนส่ง"'},
+        {title:'การลำเลียงผ่านเยื่อหุ้มเซลล์',icon:'🚪',
+         body:`<strong>Passive</strong>: ไม่ใช้พลังงาน (สูง→ต่ำ)<br>
+• Diffusion, Osmosis, Facilitated diffusion<br>
+<strong>Active transport</strong>: ใช้ ATP (ต้านทิศ)`,
+         formula:{l:'Osmosis',c:`น้ำเคลื่อน: ความเข้มข้น solute ต่ำ → สูง
+(เหมือน น้ำหนีไปหา solute)
+
+Hypotonic solution (dilute) → น้ำเข้าเซลล์
+  สัตว์: เซลล์บวม → lysis
+  พืช: turgor pressure ↑ (ดี)
+
+Hypertonic solution (concentrated) → น้ำออกจากเซลล์
+  สัตว์: crenation (เซลล์หด)
+  พืช: plasmolysis (เยื่อหุ้มหดจากผนัง)
+
+Isotonic: ไม่เปลี่ยนแปลง`},
+         eg:{q:'ใส่เซลล์เม็ดเลือดแดงใน NaCl 10% จะเกิดอะไร?',
+             s:`NaCl 10% = hypertonic สำหรับเซลล์เลือด
+น้ำออกจากเซลล์โดย Osmosis
+เซลล์หดตัว (crenation)`},
+         tip:'น้ำวิ่งหา solute เสมอ — จาก dilute ไป concentrated'},
+        {title:'การแบ่งเซลล์',icon:'🔄',
+         body:`<strong>Mitosis</strong>: แบ่งแบบธรรมดา (somatic cells) เซลล์ลูก = 2n เหมือนแม่<br>
+<strong>Meiosis</strong>: แบ่งสร้างเซลล์สืบพันธุ์ (เซลล์ลูก = n, 4 เซลล์)`,
+         formula:{l:'ระยะของ Mitosis',c:`PMAT: Prophase → Metaphase → Anaphase → Telophase
+
+Prophase: โครโมโซมหดสั้น, ไม่มีเยื่อนิวเคลียส
+Metaphase: โครโมโซมเรียงกลาง (M=Middle)
+Anaphase: chromatid แยกออก ดึงไปขั้ว (A=Away)
+Telophase: นิวเคลียสสร้างใหม่, Cytokinesis
+
+Meiosis: แบ่ง 2 รอบ → n (haploid)`},
+         eg:{q:'เซลล์ร่างกายมนุษย์ 2n=46 หลัง Mitosis และ Meiosis ได้เซลล์ที่มี n เท่าไร?',
+             s:`Mitosis: 2n=46 → 2 เซลล์ ละ 2n=46
+Meiosis: 2n=46 → 4 เซลล์ ละ n=23`},
+         tip:'P(rophase)ROFIT: จำ PMAT ด้วยประโยคง่ายๆ'}
+       ]},
+      {title:'พันธุศาสตร์และวิวัฒนาการ',desc:'DNA RNA การสังเคราะห์โปรตีน กฎเมนเดล',tags:['DNA','Mendel','Mutation'],
+       sections:[
+        {title:'DNA โครงสร้างและ Central Dogma',icon:'🧬',
+         body:`<strong>DNA</strong>: double helix, sugar-phosphate backbone, เบส A-T, G-C<br>
+<strong>Central Dogma</strong>: DNA → RNA → Protein`,
+         formula:{l:'Base Pairing และ Codons',c:`DNA: A=T, G≡C
+RNA: A-U, G-C (U แทน T ใน RNA)
+
+Transcription: DNA(template) → mRNA
+Translation: mRNA → protein (ที่ ribosome)
+  3 bases = 1 codon → 1 amino acid
+  64 codons → 20 amino acids
+  AUG = start | UAA, UAG, UGA = stop`},
+         eg:{q:'DNA: 3′-TACGCATTG-5′ จงหา mRNA และ anticodon (tRNA)',
+             s:`Transcription (DNA→mRNA):
+DNA: 3'-T A C G C A T T G-5'
+mRNA:5'-A U G C G U A A C-3'
+
+AUG = start codon (Met)
+Anticodon (tRNA): UAC GCA UUG`},
+         tip:'mRNA อ่านจาก 5′→3′ | template DNA อ่านจาก 3′→5′'},
+        {title:'กฎเมนเดลและพันธุกรรม',icon:'🌱',
+         body:`<strong>กฎการแยก</strong>: allele แยกตอนสร้าง gamete<br>
+<strong>กฎรวมกลุ่มอิสระ</strong>: ยีนต่าง chromosome แยกอิสระ`,
+         formula:{l:'การผสมพันธุ์',c:`Monohybrid Aa×Aa:
+  Genotype: AA:Aa:aa = 1:2:1
+  Phenotype: Dom:Rec = 3:1
+
+Dihybrid AaBb×AaBb:
+  Phenotype = 9:3:3:1
+
+Test cross: unknown × aa (รู้ genotype จาก offspring)
+Codominance: AB blood type (IA IB = IA+IB แสดงออกทั้งคู่)`},
+         eg:{q:'พ่อแม่ Bb × Bb ลูก 100 คน คาดว่ากี่คนมี bb?',
+             s:`P(bb) = 1/4 = 25%
+คาดว่า 100 × 25% = 25 คน
+(ค่าคาดหวัง ไม่ใช่แน่นอน)`},
+         tip:'Punnett square วาดทุกครั้ง ป้องกันผิดพลาดได้มาก'}
+       ]},
+      {title:'ระบบอวัยวะในร่างกาย',desc:'ย่อยอาหาร หัวใจ หายใจ ประสาท ฮอร์โมน',tags:['อวัยวะ','ระบบ','ฮอร์โมน'],
+       sections:[
+        {title:'ระบบย่อยอาหาร',icon:'🫃',
+         body:`<strong>เส้นทาง</strong>: ปาก → หลอดอาหาร → กระเพาะ → ลำไส้เล็ก → ลำไส้ใหญ่ → ทวารหนัก`,
+         formula:{l:'การย่อยสารอาหาร',c:`อวัยวะ      สารอาหาร    เอนไซม์
+ปาก         แป้ง        Salivary amylase
+กระเพาะ     โปรตีน      Pepsin + HCl
+ลำไส้เล็ก   ทุกชนิด     Pancreatic enzymes + bile
+            ดูดซึมที่ villi ของลำไส้เล็ก
+
+Bile (น้ำดี จากตับ เก็บที่ถุงน้ำดี): emulsify ไขมัน
+Pancreatic amylase, lipase, trypsin, chymotrypsin`},
+         eg:{q:'อาหารประเภทไขมันเริ่มถูกย่อยจริงๆ ที่ใด และโดยเอนไซม์ใด?',
+             s:`ลำไส้เล็ก (ไม่ใช่กระเพาะ)
+Lipase จากตับอ่อน
+น้ำดี (bile) emulsify ไขมันก่อน → lipase ย่อยต่อ
+→ ได้ fatty acid + glycerol`},
+         tip:'ปาก=แป้ง, กระเพาะ=โปรตีน, ลำไส้เล็ก=ทุกอย่างรวมถึงการดูดซึม'},
+        {title:'ระบบไหลเวียนเลือดและหายใจ',icon:'❤️',
+         body:`<strong>หัวใจ 4 ห้อง</strong>: RA, LA, RV, LV<br>
+วงจรปอด (pulmonary): หัวใจขวา → ปอด → หัวใจซ้าย<br>
+วงจรร่างกาย (systemic): หัวใจซ้าย → ร่างกาย → หัวใจขวา`,
+         formula:{l:'การแลกเปลี่ยนแก๊ส',c:`ปอด: alveoli (ถุงลม) ← แลกเปลี่ยน O₂/CO₂
+O₂: อากาศ → เลือด (capillaries)
+CO₂: เลือด → อากาศ (ขับออก)
+
+Hemoglobin (Hb): ขนส่ง O₂ (Hb+O₂ = HbO₂)
+หมู่เลือด ABO: IA, IB, i อัลลีล
+A: IA IA หรือ IA i
+B: IB IB หรือ IB i
+AB: IA IB (codominance)
+O: ii`},
+         eg:{q:'หมู่เลือด A และ B ผสมกัน ลูกมีโอกาสเป็นหมู่เลือดอะไรบ้าง? (ทั้งคู่เป็น heterozygous)',
+             s:`A heterozygous = IAi
+B heterozygous = IBi
+Cross: IAi × IBi
+offspring: IAIB(AB), IAi(A), IBi(B), ii(O)
+= A:B:AB:O = 1:1:1:1 = 25% แต่ละหมู่`},
+         tip:'หมู่เลือด O (ii) = universal donor | AB = universal recipient'}
+       ]}
+    ],
+    quiz:[
+      {q:'ออร์แกเนลล์ใดพบในเซลล์พืชแต่ไม่มีในเซลล์สัตว์?',opts:['ไมโตคอนเดรีย','ริโบโซม','คลอโรพลาสต์','นิวเคลียส'],ans:2,diff:'easy',
+       exp:'คลอโรพลาสต์มีเฉพาะในเซลล์พืช ใช้สังเคราะห์แสง (photosynthesis)'},
+      {q:'เซลล์พืชในสารละลาย hypertonic จะเกิดอะไร?',opts:['บวมน้ำ','plasmolysis','ไม่เปลี่ยนแปลง','แตก'],ans:1,diff:'med',
+       exp:'hypertonic → น้ำออกจากเซลล์ → เยื่อหุ้มเซลล์หดตัวออกจากผนัง = plasmolysis'},
+      {q:'DNA template: 3\'-ATG-5\' mRNA ที่ transcribe ได้คือ?',opts:['UAC','AUG','TAC','GUA'],ans:0,diff:'med',
+       exp:'A→U, T→A, G→C\nDNA A-T-G → mRNA U-A-C'},
+      {q:'Mitosis ระยะใดที่โครโมโซมเรียงตรงกลางเซลล์?',opts:['Prophase','Metaphase','Anaphase','Telophase'],ans:1,diff:'easy',
+       exp:'Metaphase = Middle → โครโมโซมเรียงตรงกลาง (equatorial plate)'},
+      {q:'Aa × Aa ผลลัพธ์ที่เป็น homozygous recessive (aa) มีกี่ %?',opts:['25%','50%','75%','100%'],ans:0,diff:'easy',
+       exp:'AA:Aa:aa = 1:2:1 → aa = 25%'},
+      {q:'เอนไซม์ใดย่อยไขมันในลำไส้เล็ก?',opts:['Amylase','Pepsin','Lipase','Trypsin'],ans:2,diff:'easy',
+       exp:'Lipase (จากตับอ่อน) ย่อยไขมัน → fatty acid + glycerol'},
+      {q:'หมู่เลือด AB มี genotype ใด?',opts:['IAIA','IAi','IAIB','IBi'],ans:2,diff:'med',
+       exp:'AB = codominance → ต้องมีทั้ง IA และ IB = IAIB'}
+    ]},
+
+  eng:{name:'ภาษาอังกฤษ',icon:'📖',badge:'ENG',hex:'#a78bfa',
+    chapters:[
+      {title:'Grammar: Tenses & Structures',desc:'12 tenses, conditionals, passive, reported speech',tags:['Tenses','Conditional','Passive'],
+       sections:[
+        {title:'Tense Overview',icon:'🕐',
+         body:`12 tenses ใน English แบ่งเป็น 4 กลุ่ม × 3 เวลา<br>
+ที่ออกบ่อยที่สุดใน MWIT: <strong>Present Perfect</strong> vs Past Simple`,
+         formula:{l:'Tense Formulas',c:`Simple:      S + V1 / V2 / will+V1
+Continuous:  S + am/is/are/was/were/will be + V-ing
+Perfect:     S + have/has/had/will have + V3
+Perf.Cont.:  S + have/has/had been + V-ing
+
+Time markers:
+now/always/usually → Present Simple
+yesterday/ago/last/in 2020 → Past Simple
+already/just/yet/ever/never/since/for → Present Perfect
+while/when (background) → Past Continuous`},
+         eg:{q:'"I _____ (live) in Bangkok _____ 2018." เติมคำในช่องว่าง',
+             s:`"since 2018" = จากปี 2018 ถึงตอนนี้ → Present Perfect
+→ have lived
+
+"I have lived in Bangkok since 2018."`},
+         tip:'"since" + จุดเวลา | "for" + ช่วงเวลา → ทั้งคู่ใช้ Present Perfect'},
+        {title:'Conditional Sentences',icon:'🔀',
+         body:`Conditional 4 ประเภทแสดงระดับความเป็นไปได้`,
+         formula:{l:'Conditional Types',c:`Type 0 (fact): If + Present, Present
+  "If water reaches 100°C, it boils."
+Type 1 (possible): If + Present, will + V1
+  "If it rains, I will bring an umbrella."
+Type 2 (unlikely): If + Past, would + V1
+  "If I were a bird, I would fly."
+  ★ ใช้ "were" ทุก subject ใน Type 2
+Type 3 (impossible past): If + Past Perfect, would have + V3
+  "If she had studied, she would have passed."`},
+         eg:{q:'"_____ you lend me your notes? I _____ them carefully." (polite request)',
+             s:`Could you lend me your notes? I will use them carefully.
+
+หรือ Type 2 สุภาพ:
+"If you could lend me your notes, I would be grateful."`},
+         tip:'Mixed conditional: ถ้าสภาพการณ์อดีต → ผลปัจจุบัน: If + Past Perfect, would + V1'},
+        {title:'Passive Voice & Reported Speech',icon:'🗣️',
+         body:`<strong>Passive</strong>: เน้นที่ผู้ถูกกระทำมากกว่าผู้กระทำ<br>
+<strong>Reported Speech</strong>: เปลี่ยนคำพูดตรงเป็นทางอ้อม`,
+         formula:{l:'Passive & Reported',c:`Active → Passive:
+S + V + O  →  O + to be(tense) + V3 + by S
+"She writes the report" → "The report is written by her"
+
+Tense shift in Reported Speech:
+Present → Past
+Past → Past Perfect
+will → would
+can → could
+"I am happy" → He said (that) he was happy.`},
+         eg:{q:'Change to Passive: "Scientists discovered a new planet last year."',
+             s:`"A new planet was discovered by scientists last year."
+
+Active: Scientists(S) + discovered(V2) + planet(O)
+Passive: planet(S) + was discovered(V2 passive) + by scientists`},
+         tip:'By + agent คือใคร/อะไรทำ (ละได้ถ้าไม่สำคัญ)'}
+       ]},
+      {title:'Vocabulary & Word Formation',desc:'Prefix suffix root words academic vocab',tags:['prefix','suffix','vocab'],
+       sections:[
+        {title:'Word Formation',icon:'📝',
+         body:`การรู้จัก prefix, suffix และ root ช่วยเดา meaning ของคำศัพท์ใหม่ได้`,
+         formula:{l:'Prefix & Suffix สำคัญ',c:`Prefixes:
+un- / in- / im- / dis- = ไม่, ตรงข้าม
+re- = ทำซ้ำ    pre- = ก่อน    post- = หลัง
+sub- = ต่ำกว่า  super- = เหนือกว่า
+micro- = เล็ก   macro- = ใหญ่
+bio- = ชีวิต    geo- = โลก/ดิน
+
+Suffixes:
+-tion/-sion/-ment = noun  -ous/-al/-ic = adj
+-ize/-ify = verb  -ly = adverb  -er/-or = person`},
+         eg:{q:'"The experiment was unsuccessful and required reiteration." อธิบายความหมาย',
+             s:`unsuccessful = un(ไม่) + success + ful = ไม่ประสบความสำเร็จ
+reiteration = re(ซ้ำ) + iter(ทำ) + ation(noun) = การทำซ้ำ
+∴ การทดลองล้มเหลวและต้องทำซ้ำ`},
+         tip:'Root ภาษาละติน/กรีกบ่อยมาก: port=carry, scrib=write, spec=see, aud=hear'}
+       ]},
+      {title:'Reading Comprehension',desc:'Main idea inference detail vocabulary in context',tags:['Reading','Inference','Academic'],
+       sections:[
+        {title:'Strategies for MWIT Reading',icon:'📖',
+         body:`บทอ่าน MWIT มักเป็น<strong>วิทยาศาสตร์และวิชาการ</strong> ต้องอ่านเร็วและแม่น`,
+         formula:{l:'5-Step Strategy',c:`1. PREVIEW: อ่าน title + topic sentences (30 วิ)
+2. READ QUESTIONS: รู้ว่าต้องหาอะไร
+3. SCAN: หา keywords ในบทอ่าน
+4. READ CAREFULLY: เฉพาะส่วนที่เกี่ยวข้อง
+5. ELIMINATE: ตัดตัวเลือกที่ผิดออก
+
+ประเภทคำถาม:
+✦ Main idea: ครอบคลุมทั้งบทความ
+✦ Detail: ระบุในบทความชัดเจน
+✦ Inference: ไม่ได้พูดตรงๆ แต่สื่อถึง
+✦ Vocab in context: ความหมายในบริบทนั้น
+✦ Author's purpose: ทำไมถึงเขียน`},
+         eg:{q:'"The study found that students who sleep 8+ hours perform 23% better on cognitive tests. Yet many students sacrifice sleep for study time." What does the author imply?',
+             s:`Imply = บอกเป็นนัย ไม่ได้พูดตรงๆ
+"Yet" = contrast → sleeping less to study may be counterproductive
+∴ The author implies: Staying up late to study may actually hurt performance.`},
+         tip:'Wrong answer traps: Too broad, Too specific, Opposite, True but not in passage'}
+       ]}
+    ],
+    quiz:[
+      {q:'"She _____ (work) here since 2019." (still working)',opts:['worked','has worked','is working','was working'],ans:1,diff:'easy',
+       exp:'"since 2019" + ยังทำอยู่ถึงปัจจุบัน → Present Perfect\nhe/she/it + has + V3 = has worked'},
+      {q:'Type 2: "If I _____ (be) you, I would study harder."',opts:['am','was','were','will be'],ans:2,diff:'med',
+       exp:'Type 2 Conditional ใช้ "were" ทุก subject (formal English)\n"If I were you..."'},
+      {q:'Passive of "The teacher explains the lesson."',opts:['The lesson is explained by the teacher.','The lesson was explained by the teacher.','The lesson explains the teacher.','The lesson has been explained.'],ans:0,diff:'med',
+       exp:'Present Simple Active → Present Simple Passive\nS + is/am/are + V3 + by agent'},
+      {q:'Prefix ใดหมายความว่า "ก่อน"?',opts:['un-','post-','pre-','re-'],ans:2,diff:'easy',
+       exp:'pre- = before/ก่อน เช่น preview, prehistoric, predict'},
+      {q:'"Despite studying hard, she _____ the exam." (fail)',opts:['failed','has failed','was failing','had failed'],ans:0,diff:'med',
+       exp:'"despite" เป็นสถานการณ์ทั่วไปในอดีต → Past Simple\n"she failed"'},
+      {q:'Which sentence is grammatically CORRECT?',opts:['He suggested to study.','He suggested studying.','He suggested that study.','He suggested studying that.'],ans:1,diff:'hard',
+       exp:'"suggest" + gerund (V-ing) → suggest doing\nNEVER "suggest + to V"'}
+    ]}
+};
+
+/* ==========================================================
+   FLASHCARDS DATA
+   ========================================================== */
+const FLASHCARDS = {
+  math:[
+    {q:'สูตร Quadratic Formula',a:'x = (−b ± √(b²−4ac)) / 2a'},
+    {q:'ผลรวมลำดับ AP n พจน์',a:'Sₙ = n(a₁+aₙ)/2 = n[2a₁+(n−1)d]/2'},
+    {q:'ผลรวมลำดับ GP n พจน์',a:'Sₙ = a₁(rⁿ−1)/(r−1)'},
+    {q:'C(n,r) สูตร',a:'n! / [r!(n−r)!]'},
+    {q:'sin²θ + cos²θ = ?',a:'1 (เอกลักษณ์พีทาโกรัส)'},
+    {q:'sin(A+B) = ?',a:'sinAcosB + cosAsinB'},
+    {q:'cos(2A) = ?',a:'cos²A − sin²A = 1−2sin²A = 2cos²A−1'},
+    {q:'logₐ(mn) = ?',a:'logₐm + logₐn'},
+    {q:'ทฤษฎีบทเศษเหลือ',a:'P(x) หาร (x−a) เศษเหลือ = P(a)'},
+    {q:'Vieta\'s: ผลรวมและผลคูณราก',a:'x₁+x₂ = −b/a, x₁x₂ = c/a'}
+  ],
+  phys:[
+    {q:'สมการ v² = ?',a:'v² = u² + 2as'},
+    {q:'F = ?',a:'F = ma (กฎข้อ 2 ของนิวตัน)'},
+    {q:'ระยะพิสัยโพรเจกไทล์',a:'R = v₀²sin2θ / g'},
+    {q:'KE = ?',a:'½mv²'},
+    {q:'PE (แรงโน้มถ่วง) = ?',a:'mgh'},
+    {q:'โมเมนตัม p = ?',a:'mv'},
+    {q:'W (งาน) = ?',a:'Fdcosθ'},
+    {q:'v = fλ หมายความว่า?',a:'ความเร็วคลื่น = ความถี่ × ความยาวคลื่น'},
+    {q:'กฎโอห์ม V = ?',a:'V = IR'},
+    {q:'อนุรักษ์พลังงาน (ไม่มีแรงต้าน)',a:'KE₁ + PE₁ = KE₂ + PE₂'}
+  ],
+  chem:[
+    {q:'เลขอะตอม Z = ?',a:'จำนวนโปรตอน = จำนวนอิเล็กตรอน (neutral)'},
+    {q:'เลขมวล A = ?',a:'โปรตอน + นิวตรอน'},
+    {q:'n (โมล) = ?',a:'m/M หรือ N/Nₐ หรือ V/22.4 (STP)'},
+    {q:'Kw = ?',a:'[H⁺][OH⁻] = 1×10⁻¹⁴ (25°C)'},
+    {q:'pH = ?',a:'−log[H⁺]'},
+    {q:'H₂O มวลโมลาร์ = ?',a:'18 g/mol'},
+    {q:'NaCl มวลโมลาร์ = ?',a:'58.5 g/mol'},
+    {q:'รูปร่าง NH₃ คือ?',a:'Trigonal pyramidal (พีระมิดสามเหลี่ยม)'},
+    {q:'ไอออน Na⁺ มี e⁻ กี่ตัว?',a:'10 ตัว (Z=11, เสีย 1e⁻)'},
+    {q:'กฎออกเตต',a:'อะตอมต้องการ 8 e⁻ รอบนอก (H ต้องการ 2)'}
+  ],
+  bio:[
+    {q:'หน้าที่ไมโตคอนเดรีย',a:'Cellular respiration → สร้าง ATP (พลังงาน)'},
+    {q:'หน้าที่คลอโรพลาสต์',a:'Photosynthesis (สังเคราะห์แสง)'},
+    {q:'หน้าที่ริโบโซม',a:'Translation: mRNA → Protein'},
+    {q:'Central Dogma',a:'DNA → (Transcription) → mRNA → (Translation) → Protein'},
+    {q:'คู่เบส DNA',a:'A=T, G≡C'},
+    {q:'PMAT ย่อมาจาก',a:'Prophase, Metaphase, Anaphase, Telophase'},
+    {q:'Mitosis ให้ผลลัพธ์ = ?',a:'2 เซลล์ ที่มี 2n เท่าเดิม'},
+    {q:'Meiosis ให้ผลลัพธ์ = ?',a:'4 เซลล์ ที่มี n (haploid)'},
+    {q:'Osmosis คืออะไร?',a:'น้ำเคลื่อนผ่านเยื่อ semipermeable จาก hypotonic → hypertonic'},
+    {q:'Monohybrid Aa×Aa phenotype ratio',a:'3:1 (Dominant:Recessive)'}
+  ],
+  eng:[
+    {q:'Present Perfect signal words',a:'already, just, yet, ever, never, since, for, recently'},
+    {q:'Type 2 Conditional formula',a:'If + Past Simple, would + Base Verb'},
+    {q:'Passive voice formula',a:'Subject + to be (tense) + V3 + by agent'},
+    {q:'Prefix "pre-" หมายความว่า?',a:'Before / ก่อน (preview, predict, prehistoric)'},
+    {q:'Suffix "-tion" เปลี่ยนคำเป็น?',a:'Noun (education, information, decision)'},
+    {q:'"suggest" ตามด้วยอะไร?',a:'Gerund (V-ing): suggest doing, suggest studying'},
+    {q:'Type 3 Conditional formula',a:'If + Past Perfect, would have + V3'},
+    {q:'Reported Speech: "I am happy" → ?',a:'He said (that) he was happy.'},
+    {q:'Inference question หาอะไร?',a:'ความหมายที่บทความสื่อถึงโดยไม่พูดตรงๆ'},
+    {q:'"since" vs "for"',a:'"since" + จุดเวลา (since 2020) | "for" + ระยะเวลา (for 3 years)'}
+  ]
+};
+
+/* ==========================================================
+   APP STATE
+   ========================================================== */
+let st = {
+  page:'home',
+  subj:'math',
+  lessonOpen:false,
+  lessonIdx:0,
+  qSubj:'all',
+  qIdx:0,
+  qScore:0,
+  qAnswered:false,
+  qDone:false,
+  fcSubj:'math',
+  fcIdx:0,
+  fcFlipped:false,
+  totalCorrect: parseInt(localStorage.getItem('mwit_score')||'0'),
+  completed: JSON.parse(localStorage.getItem('mwit_done')||'{}'),
+};
+
+/* ==========================================================
+   INIT
+   ========================================================== */
+buildSidebar();
+buildDash();
+buildQFilter();
+buildFCFilter();
+renderQBar();
+updateHeaderScore();
+
+function updateHeaderScore(){
+  document.getElementById('hdr-score').textContent = st.totalCorrect;
+}
+
+/* ==========================================================
+   NAVIGATION
+   ========================================================== */
+function goPage(p){
+  st.page = p;
+  ['home','learn','quiz','flash','search'].forEach(x=>{
+    document.getElementById('pg-'+x).classList.toggle('on', x===p);
+    document.getElementById('ht-'+x).classList.toggle('on', x===p);
+  });
+  if(p==='learn'){ renderSubjectView(st.subj); }
+  if(p==='quiz'){ renderQuiz(); }
+  if(p==='flash'){ renderFC(); }
+  if(p==='search'){ document.getElementById('search-input').value=''; doSearch(''); }
+}
+
+/* ==========================================================
+   SIDEBAR
+   ========================================================== */
+function buildSidebar(){
+  const el = document.getElementById('sb-list');
+  el.innerHTML = Object.entries(S).map(([k,s])=>`
+    <div class="sb-item ${k===st.subj?'on':''}" id="sbi-${k}" onclick="sbClick('${k}')">
+      <div class="sb-dot" style="background:${s.hex}"></div>
+      <span>${s.icon} ${s.name}</span>
+      <span class="sb-arrow" id="sba-${k}">›</span>
+    </div>
+    <div class="sb-chapters ${k===st.subj?'open':''}" id="sbc-${k}">
+      ${s.chapters.map((c,i)=>`
+        <div class="sb-ch ${st.completed[k+'_'+i]?'on':''}" id="sbch-${k}-${i}"
+          onclick="openLesson('${k}',${i})">${c.title}</div>
+      `).join('')}
+    </div>
+    <div class="sb-progress"><div class="sb-progress-fill" style="background:${s.hex};width:${calcSubjProg(k)}%"></div></div>
+  `).join('');
+}
+
+function calcSubjProg(k){
+  const chs = S[k].chapters.length;
+  let done = 0;
+  for(let i=0;i<chs;i++) if(st.completed[k+'_'+i]) done++;
+  return Math.round(done/chs*100);
+}
+
+function sbClick(k){
+  st.subj = k;
+  goPage('learn');
+  Object.keys(S).forEach(x=>{
+    document.getElementById('sbi-'+x)?.classList.toggle('on',x===k);
+    const el=document.getElementById('sbc-'+x);
+    if(el) el.classList.toggle('open',x===k);
+    const ar=document.getElementById('sba-'+x);
+    if(ar) ar.classList.toggle('open',x===k);
+  });
+}
+
+/* ==========================================================
+   DASHBOARD
+   ========================================================== */
+function buildDash(){
+  document.getElementById('dash-grid').innerHTML = Object.entries(S).map(([k,s])=>`
+    <div class="dash-card" data-s="${k}" onclick="sbClick('${k}')">
+      <div class="dc-icon">${s.icon}</div>
+      <div class="dc-name">${s.name}</div>
+      <div class="dc-sub">${s.chapters.length} บท</div>
+      <div class="dc-prog"><div class="dc-prog-fill" style="background:${s.hex};width:${calcSubjProg(k)}%"></div></div>
+      <div class="dc-count">${s.quiz.length} โจทย์</div>
+    </div>
+  `).join('');
+}
+
+/* ==========================================================
+   SUBJECT / CHAPTER VIEW
+   ========================================================== */
+function renderSubjectView(k){
+  const sub = S[k];
+  document.getElementById('subj-view').style.display='block';
+  document.getElementById('lesson-view').style.display='none';
+  st.lessonOpen=false;
+
+  document.getElementById('subj-view').innerHTML = `
+    <div class="sv-header">
+      <div class="sv-icon">${sub.icon}</div>
+      <div>
+        <div class="sv-title">${sub.name}</div>
+        <div class="sv-badge" style="background:${sub.hex}18;color:${sub.hex}">${sub.badge}</div>
+      </div>
+      <div class="sv-stats">
+        <div class="sv-stat"><strong>${sub.chapters.length}</strong> บท</div>
+        <div class="sv-stat"><strong>${sub.quiz.length}</strong> โจทย์</div>
+        <div class="sv-stat"><strong>${calcSubjProg(k)}%</strong> เสร็จ</div>
+      </div>
+    </div>
+    <div class="ch-grid">
+      ${sub.chapters.map((c,i)=>`
+        <div class="ch-card" onclick="openLesson('${k}',${i})">
+          <div class="ch-num" style="color:${sub.hex}">CH${String(i+1).padStart(2,'0')}</div>
+          <div class="ch-body">
+            <div class="ch-title">${c.title}</div>
+            <div class="ch-desc">${c.desc}</div>
+            <div class="ch-tags">${c.tags.map(t=>`<span class="ch-tag">${t}</span>`).join('')}</div>
+          </div>
+          ${st.completed[k+'_'+i]?'<div class="ch-done">✓</div>':'<div class="ch-arrow">›</div>'}
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+/* ==========================================================
+   LESSON VIEW
+   ========================================================== */
+function openLesson(k,idx){
+  if(st.page!=='learn') goPage('learn');
+  st.subj=k; st.lessonIdx=idx; st.lessonOpen=true;
+
+  // sidebar
+  Object.keys(S).forEach(x=>{
+    document.getElementById('sbi-'+x)?.classList.toggle('on',x===k);
+    document.getElementById('sbc-'+x)?.classList.toggle('open',x===k);
+    document.getElementById('sba-'+x)?.classList.toggle('open',x===k);
+  });
+  document.querySelectorAll('.sb-ch').forEach(e=>e.classList.remove('on'));
+  document.getElementById(`sbch-${k}-${idx}`)?.classList.add('on');
+
+  const sub=S[k], ch=sub.chapters[idx];
+  document.getElementById('subj-view').style.display='none';
+  const lv=document.getElementById('lesson-view');
+  lv.style.display='block';
+
+  let html=`
+    <div class="lesson-nav">
+      <button class="lnav-btn" onclick="renderSubjectView('${k}')">← บท${sub.name}</button>
+      <div class="lnav-spacer"></div>
+      ${idx>0?`<button class="lnav-btn" onclick="openLesson('${k}',${idx-1})">‹ ก่อนหน้า</button>`:''}
+      ${idx<sub.chapters.length-1?`<button class="lnav-btn pri" onclick="openLesson('${k}',${idx+1})">ถัดไป ›</button>`:''}
+    </div>
+    <div class="lesson-title">${ch.title}</div>
+    <div class="lesson-meta">
+      <span style="color:${sub.hex}">${sub.icon} ${sub.name}</span>
+      <span>·</span><span>บทที่ ${idx+1} / ${sub.chapters.length}</span>
+      ${st.completed[k+'_'+idx]?'<span style="color:var(--green)">✓ อ่านแล้ว</span>':''}
+    </div>
+  `;
+
+  ch.sections.forEach((sec,si)=>{
+    html+=`<div class="l-sec">
+      <div class="l-sec-title"><span>${sec.icon||'📌'}</span>${sec.title}</div>
+      <div class="l-body">${sec.body}</div>
+      <div class="formula-box"><span class="fl">${sec.formula.l}</span>${sec.formula.c.replace(/\n/g,'<br>')}</div>
+      <div class="example-card">
+        <div class="ex-top">ตัวอย่าง</div>
+        <div class="ex-q">${sec.eg.q}</div>
+        <button class="ex-toggle" id="ext-${idx}-${si}" onclick="toggleEx('${idx}-${si}')">แสดงเฉลย ▼</button>
+        <div class="ex-answer" id="exa-${idx}-${si}">
+          <div class="ex-sep"></div>
+          <div class="ex-sol"><strong>✏️ เฉลย:</strong><br>${sec.eg.s.replace(/\n/g,'<br>')}</div>
+        </div>
+      </div>
+      <div class="tip-card"><div class="ti">💡</div><div>${sec.tip}</div></div>
+    </div>`;
+  });
+
+  html+=`<div style="margin-top:24px;padding-top:20px;border-top:1px solid var(--border);display:flex;gap:8px;flex-wrap:wrap">
+    <button class="btn-p" style="display:flex" onclick="markDone('${k}',${idx})">
+      ${st.completed[k+'_'+idx]?'✓ อ่านแล้ว':'ทำเครื่องหมายว่าอ่านแล้ว ✓'}
+    </button>
+    <button class="btn-s" onclick="goPage('quiz');setQSubject('${k}')">ทำโจทย์วิชานี้ →</button>
+  </div>`;
+
+  lv.innerHTML=html;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function toggleEx(id){
+  const ans=document.getElementById('exa-'+id);
+  const btn=document.getElementById('ext-'+id);
+  const show=ans.classList.toggle('show');
+  btn.textContent=show?'ซ่อนเฉลย ▲':'แสดงเฉลย ▼';
+}
+
+function markDone(k,idx){
+  const key=k+'_'+idx;
+  st.completed[key]=!st.completed[key];
+  localStorage.setItem('mwit_done',JSON.stringify(st.completed));
+  openLesson(k,idx);
+  buildSidebar(); buildDash();
+  showToast(st.completed[key]?'✓ บันทึกว่าอ่านแล้ว':'ยกเลิกสถานะ');
+}
+
+/* ==========================================================
+   QUIZ
+   ========================================================== */
+function buildQFilter(){
+  const el=document.getElementById('qz-filter');
+  el.innerHTML=`<button class="qzf on" data-s="all" onclick="setQSubject('all',this)">🎲 ทุกวิชา</button>`+
+    Object.entries(S).map(([k,s])=>`
+      <button class="qzf" data-s="${k}" onclick="setQSubject('${k}',this)">${s.icon} ${s.name}</button>
+    `).join('');
+}
+
+function setQSubject(k,el){
+  st.qSubj=k; st.qIdx=0; st.qScore=0; st.qAnswered=false; st.qDone=false;
+  document.querySelectorAll('.qzf').forEach(b=>b.classList.remove('on'));
+  if(el) el.classList.add('on');
+  else{
+    document.querySelectorAll('.qzf').forEach(b=>{
+      if(b.dataset.s===k) b.classList.add('on');
+    });
+  }
+  renderQuiz();
+}
+
+function getPool(){
+  if(st.qSubj==='all') return Object.entries(S).flatMap(([k,s])=>s.quiz.map(q=>({...q,sk:k,sn:s.name,sh:s.hex})));
+  return S[st.qSubj].quiz.map(q=>({...q,sk:st.qSubj,sn:S[st.qSubj].name,sh:S[st.qSubj].hex}));
+}
+
+function renderQuiz(){
+  const area=document.getElementById('quiz-area');
+  const pool=getPool();
+  if(st.qDone){showResult(pool);return;}
+  if(!pool.length){area.innerHTML='<p style="color:var(--muted)">ยังไม่มีโจทย์</p>';return;}
+
+  const q=pool[st.qIdx], total=pool.length;
+  const pct=(st.qIdx/total*100).toFixed(0);
+  const dcls={easy:'de',med:'dm',hard:'dh'};
+  const dlbl={easy:'ง่าย',med:'ปานกลาง',hard:'ยาก'};
+
+  area.innerHTML=`
+    <div class="qz-prog-bar"><div class="qz-prog-fill" style="width:${pct}%;background:${q.sh||'var(--sky)'}"></div></div>
+    <div class="qz-meta"><span>ข้อ ${st.qIdx+1} / ${total}</span><span class="score-tag">✓ ${st.qScore}</span></div>
+    <div class="q-card">
+      <div class="q-head">
+        <span class="q-num">Q${st.qIdx+1}</span>
+        <span class="q-subj-tag" style="background:${q.sh||'var(--sky)'}18;color:${q.sh||'var(--sky)'}">${q.sn||''}</span>
+        <span class="q-diff ${dcls[q.diff]||'de'}">${dlbl[q.diff]||'ง่าย'}</span>
+      </div>
+      <div class="q-text">${q.q}</div>
+      <div class="opts">${q.opts.map((o,i)=>`
+        <button class="opt" id="opt${i}" onclick="ansQ(${i})">
+          <span class="opt-l">${['A','B','C','D'][i]}</span><span>${o}</span>
+        </button>`).join('')}
+      </div>
+      <div class="expl" id="expl"><strong>📖 เฉลย:</strong><br>${q.exp.replace(/\n/g,'<br>')}</div>
+    </div>
+    <div class="q-actions">
+      <button class="btn-p" id="nxt" onclick="nextQ()">${st.qIdx<total-1?'ถัดไป →':'ดูผลลัพธ์ 🏆'}</button>
+      <button class="btn-s" onclick="resetQ()">🔄 เริ่มใหม่</button>
+    </div>
+    <div class="result-wrap" id="rw"></div>
+  `;
+}
+
+function renderQBar(){
+  const pool=getPool(), total=pool.length;
+  if(!total) return;
+}
+
+function ansQ(i){
+  if(st.qAnswered) return;
+  st.qAnswered=true;
+  const pool=getPool(), q=pool[st.qIdx];
+  document.querySelectorAll('.opt').forEach((b,j)=>{
+    b.disabled=true;
+    if(j===q.ans) b.classList.add('c');
+    if(j===i&&i!==q.ans) b.classList.add('w');
+  });
+  document.getElementById('expl').classList.add('show');
+  document.getElementById('nxt').style.display='flex';
+  if(i===q.ans){
+    st.qScore++;
+    st.totalCorrect++;
+    localStorage.setItem('mwit_score',st.totalCorrect);
+    updateHeaderScore();
+  }
+}
+
+function nextQ(){
+  const pool=getPool();
+  if(st.qIdx<pool.length-1){st.qIdx++;st.qAnswered=false;renderQuiz();}
+  else{st.qDone=true;showResult(pool);}
+}
+
+function resetQ(){
+  st.qIdx=0;st.qScore=0;st.qAnswered=false;st.qDone=false;renderQuiz();
+}
+
+function showResult(pool){
+  const area=document.getElementById('quiz-area');
+  const total=pool.length, score=st.qScore, pct=Math.round(score/total*100);
+  let stars='',msg='',col='';
+  if(pct>=80){stars='🌟🌟🌟';msg='ยอดเยี่ยม! ระดับ MWIT แน่นอน!';col='var(--green)';}
+  else if(pct>=60){stars='⭐⭐';msg='ดีมาก! ทบทวนส่วนที่พลาดอีกนิด';col='#fcd34d';}
+  else{stars='⭐';msg='ยังต้องฝึกเพิ่ม กลับไปทบทวนก่อนนะ';col='var(--pink)';}
+  area.innerHTML=`
+    <div class="result-wrap show">
+      <div class="r-stars">${stars}</div>
+      <div class="r-score" style="background:linear-gradient(135deg,${col},var(--sky));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">${score}/${total}</div>
+      <div class="r-pct">${pct}% — ${msg}</div>
+      <div class="r-grid">
+        <div class="rg"><div class="rg-n" style="color:var(--green)">${score}</div><div class="rg-l">ถูก</div></div>
+        <div class="rg"><div class="rg-n" style="color:var(--pink)">${total-score}</div><div class="rg-l">ผิด</div></div>
+        <div class="rg"><div class="rg-n" style="color:var(--sky)">${pct}%</div><div class="rg-l">คะแนน</div></div>
+      </div>
+      <div class="q-actions" style="justify-content:center">
+        <button class="btn-p" style="display:flex" onclick="resetQ()">ลองอีกครั้ง 🔄</button>
+        <button class="btn-s" onclick="goPage('learn')">กลับไปเรียน 📚</button>
+      </div>
+    </div>`;
+}
+
+/* ==========================================================
+   FLASHCARD
+   ========================================================== */
+function buildFCFilter(){
+  const el=document.getElementById('fc-filter');
+  el.innerHTML=Object.entries(S).map(([k,s])=>`
+    <button class="qzf ${k===st.fcSubj?'on':''}" data-s="${k}" onclick="setFCSubj('${k}',this)">${s.icon} ${s.name}</button>
+  `).join('');
+}
+
+function setFCSubj(k,el){
+  st.fcSubj=k; st.fcIdx=0; st.fcFlipped=false;
+  document.querySelectorAll('#fc-filter .qzf').forEach(b=>b.classList.remove('on'));
+  el.classList.add('on');
+  renderFC();
+}
+
+function renderFC(){
+  const cards=FLASHCARDS[st.fcSubj]||[];
+  if(!cards.length) return;
+  const c=cards[st.fcIdx];
+  document.getElementById('fc-q').textContent=c.q;
+  document.getElementById('fc-a').textContent=c.a;
+  document.getElementById('fc-count').textContent=`${st.fcIdx+1} / ${cards.length}`;
+  const inner=document.getElementById('fc-inner');
+  inner.classList.remove('flipped');
+  st.fcFlipped=false;
+}
+
+function flipCard(){
+  st.fcFlipped=!st.fcFlipped;
+  document.getElementById('fc-inner').classList.toggle('flipped',st.fcFlipped);
+}
+
+function fcPrev(){
+  const cards=FLASHCARDS[st.fcSubj]||[];
+  st.fcIdx=(st.fcIdx-1+cards.length)%cards.length;
+  st.fcFlipped=false; renderFC();
+}
+
+function fcNext(){
+  const cards=FLASHCARDS[st.fcSubj]||[];
+  st.fcIdx=(st.fcIdx+1)%cards.length;
+  st.fcFlipped=false; renderFC();
+}
+
+function fcShuffle(){
+  const cards=FLASHCARDS[st.fcSubj];
+  for(let i=cards.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [cards[i],cards[j]]=[cards[j],cards[i]];
+  }
+  st.fcIdx=0; st.fcFlipped=false; renderFC();
+  showToast('🔀 สับไพ่แล้ว!');
+}
+
+/* ==========================================================
+   SEARCH
+   ========================================================== */
+function doSearch(q){
+  const out=document.getElementById('search-out');
+  if(!q.trim()){out.innerHTML='<div class="sr-empty">พิมพ์คำที่ต้องการค้นหา</div>';return;}
+  const results=[];
+  const qLow=q.toLowerCase();
+  Object.entries(S).forEach(([k,s])=>{
+    s.chapters.forEach((c,i)=>{
+      const t=(c.title+' '+c.desc+' '+c.tags.join(' ')).toLowerCase();
+      if(t.includes(qLow)) results.push({k,i,title:c.title,sub:s.name,icon:s.icon,hex:s.hex});
+      c.sections.forEach(sec=>{
+        const st2=(sec.title+' '+(sec.body||'').replace(/<[^>]+>/g,'')+' '+(sec.formula?.c||'')).toLowerCase();
+        if(st2.includes(qLow)&&!results.find(r=>r.k===k&&r.i===i))
+          results.push({k,i,title:c.title,sub:s.name,icon:s.icon,hex:s.hex,sec:sec.title});
+      });
+    });
+    s.quiz.forEach((qq,qi)=>{
+      if(qq.q.toLowerCase().includes(qLow)||qq.exp.toLowerCase().includes(qLow))
+        results.push({k,i:-1,title:`โจทย์: ${qq.q.slice(0,40)}...`,sub:s.name,icon:'✏️',hex:s.hex,isQuiz:true});
+    });
+  });
+  if(!results.length){out.innerHTML='<div class="sr-empty">ไม่พบผลลัพธ์สำหรับ "'+q+'"</div>';return;}
+  out.innerHTML=`<div style="font-size:11px;color:var(--muted);margin-bottom:10px">พบ ${results.length} ผลลัพธ์</div>`+
+    results.slice(0,15).map(r=>`
+      <div class="sr-item" onclick="${r.isQuiz?`goPage('quiz');setQSubject('${r.k}')`:`openLesson('${r.k}',${r.i})`}">
+        <div class="sr-title">${r.icon} ${r.title}</div>
+        <div class="sr-sub" style="color:${r.hex}">${r.sub}${r.sec?' → '+r.sec:''}</div>
+      </div>
+    `).join('');
+}
+
+/* ==========================================================
+   TOAST
+   ========================================================== */
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+/* keyboard nav */
+document.addEventListener('keydown',e=>{
+  if(st.page==='flash'){
+    if(e.key==='ArrowRight') fcNext();
+    if(e.key==='ArrowLeft') fcPrev();
+    if(e.key===' '){e.preventDefault();flipCard();}
+  }
+});
+</script>
+</body>
+</html>
+ENDOFFILE
+echo "File size: $(wc -l < /mnt/user-data/outputs/mwit-prep-v2.html) lines"
